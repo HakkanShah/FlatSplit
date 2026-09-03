@@ -30,6 +30,23 @@ type ColumnRow = {
 
 type EnumRow = { enum_name: string; labels: string[] };
 
+type RelationshipRow = {
+  constraint_name: string;
+  table_name: string;
+  columns: string[];
+  referenced_relation: string;
+  referenced_columns: string[];
+  is_one_to_one: boolean;
+};
+
+type FunctionRow = {
+  function_name: string;
+  arg_names: string[];
+  arg_types: string[];
+  return_type: string;
+  returns_set: boolean;
+};
+
 /** Postgres type -> TypeScript type. Anything unmapped falls back to `unknown`. */
 function tsType(udt: string, enums: Map<string, string[]>): string {
   if (enums.has(udt)) return `Database["public"]["Enums"]["${udt}"]`;
@@ -132,6 +149,77 @@ async function main(): Promise<void> {
     order by c.relname, a.attnum
   `);
 
+  const functions = await t.query<FunctionRow>(`
+    select p.proname as function_name,
+           coalesce(p.proargnames, array[]::text[]) as arg_names,
+           coalesce(
+             (select array_agg(ty.typname order by ord)
+              from unnest(p.proargtypes) with ordinality as a(oid, ord)
+              join pg_type ty on ty.oid = a.oid),
+             array[]::text[]
+           ) as arg_types,
+           rt.typname as return_type,
+           p.proretset as returns_set
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    join pg_type rt on rt.oid = p.prorettype
+    where n.nspname = 'public'
+      and p.prokind = 'f'
+    order by p.proname
+  `);
+
+  // Foreign keys, so PostgREST's embedded selects (`meals ( meal_line_items
+  // ( ... ) )`) resolve to real types instead of a "could not find the
+  // relation" error type.
+  const relationships = await t.query<RelationshipRow>(`
+    select con.conname as constraint_name,
+           src.relname as table_name,
+           (select array_agg(a.attname order by k.ord)
+            from unnest(con.conkey) with ordinality as k(attnum, ord)
+            join pg_attribute a on a.attrelid = con.conrelid and a.attnum = k.attnum) as columns,
+           tgt.relname as referenced_relation,
+           (select array_agg(a.attname order by k.ord)
+            from unnest(con.confkey) with ordinality as k(attnum, ord)
+            join pg_attribute a on a.attrelid = con.confrelid and a.attnum = k.attnum) as referenced_columns,
+           exists (
+             select 1 from pg_index i
+             where i.indrelid = con.conrelid
+               and i.indisunique
+               and i.indkey::int2[] @> con.conkey
+               and con.conkey @> i.indkey::int2[]
+           ) as is_one_to_one
+    from pg_constraint con
+    join pg_class src on src.oid = con.conrelid
+    join pg_class tgt on tgt.oid = con.confrelid
+    join pg_namespace n on n.oid = src.relnamespace
+    where con.contype = 'f' and n.nspname = 'public'
+    order by src.relname, con.conname
+  `);
+
+  const relsByTable = new Map<string, RelationshipRow[]>();
+  for (const rel of relationships) {
+    const list = relsByTable.get(rel.table_name) ?? [];
+    list.push(rel);
+    relsByTable.set(rel.table_name, list);
+  }
+
+  const renderRelationships = (name: string): string[] => {
+    const rels = relsByTable.get(name) ?? [];
+    if (rels.length === 0) return ["        Relationships: [];"];
+
+    const body = rels.map(
+      (r) =>
+        `          {\n` +
+        `            foreignKeyName: ${JSON.stringify(r.constraint_name)};\n` +
+        `            columns: [${r.columns.map((c) => JSON.stringify(c)).join(", ")}];\n` +
+        `            isOneToOne: ${r.is_one_to_one};\n` +
+        `            referencedRelation: ${JSON.stringify(r.referenced_relation)};\n` +
+        `            referencedColumns: [${r.referenced_columns.map((c) => JSON.stringify(c)).join(", ")}];\n` +
+        `          },`,
+    );
+    return ["        Relationships: [", ...body, "        ];"];
+  };
+
   const tables = new Map<string, ColumnRow[]>();
   const views = new Map<string, ColumnRow[]>();
   for (const col of columns) {
@@ -170,6 +258,10 @@ async function main(): Promise<void> {
     }
     lines.push("        };");
 
+    // supabase-js resolves embedded selects through this key. It is required
+    // by `GenericTable`; without it the whole schema fails to match and every
+    // query silently degrades to `never`.
+    lines.push(...renderRelationships(name));
     lines.push("      };");
   }
   lines.push("    };");
@@ -183,9 +275,35 @@ async function main(): Promise<void> {
       lines.push(`          ${c.column_name}: ${tsType(c.udt_name, enums)} | null;`);
     }
     lines.push("        };");
+    lines.push(...renderRelationships(name));
     lines.push("      };");
   }
   lines.push("    };");
+
+  // RPC signatures, so `supabase.rpc("create_meal", ...)` is typechecked
+  // rather than being an untyped hole in an otherwise typed data layer.
+  lines.push("    Functions: {");
+  for (const fn of functions) {
+    const args = fn.arg_names
+      .map((argName, i) => {
+        const argType = fn.arg_types[i];
+        return `        ${argName}: ${argType === undefined ? "unknown" : tsType(argType, enums)};`;
+      })
+      .join("\n");
+
+    lines.push(`      ${fn.function_name}: {`);
+    lines.push(`        Args: ${fn.arg_names.length === 0 ? "Record<string, never>" : `{\n${args}\n        }`};`);
+    lines.push(
+      `        Returns: ${
+        tables.has(fn.return_type)
+          ? `Database["public"]["Tables"]["${fn.return_type}"]["Row"]`
+          : tsType(fn.return_type, enums)
+      }${fn.returns_set ? "[]" : ""};`,
+    );
+    lines.push("      };");
+  }
+  lines.push("    };");
+  lines.push("    CompositeTypes: Record<string, never>;");
 
   lines.push("    Enums: {");
   for (const [name, labels] of [...enums].sort(([a], [b]) => a.localeCompare(b))) {
