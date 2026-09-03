@@ -19,7 +19,15 @@ import { createServerClient } from "@supabase/ssr";
  */
 
 /** Paths reachable without a session. */
-const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/api/cron", "/manifest.webmanifest", "/icons"];
+const PUBLIC_PREFIXES = [
+  "/sign-in",
+  "/auth",
+  "/api/cron",
+  "/setup",
+  "/offline",
+  "/manifest.webmanifest",
+  "/icons",
+];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -27,10 +35,17 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // Without configuration there is no session to refresh. Let the request
-  // through so the app can render its own "not configured yet" message rather
-  // than failing with an opaque middleware crash.
-  if (!url || !key) return response;
+  // Without configuration there is no session to refresh, and every page that
+  // builds a Supabase client would throw. Send them to the setup instructions
+  // instead -- on a fresh clone this is the first thing that happens, and a
+  // stack trace about a missing variable is a poor first impression.
+  if (!url || !key) {
+    if (request.nextUrl.pathname === "/setup") return response;
+    const setup = request.nextUrl.clone();
+    setup.pathname = "/setup";
+    setup.search = "";
+    return NextResponse.redirect(setup);
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {

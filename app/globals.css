@@ -2,7 +2,17 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Dark mode follows the system setting.
+ *
+ * The default shadcn variant keys off a `.dark` class, which only works with a
+ * theme provider adding it -- and with no theme switcher in v1, that class was
+ * never applied and the entire dark palette below was dead code. Keying the
+ * variant off the media query instead means the `dark:` utilities in the
+ * shadcn components and the token block share one source of truth, with no JS
+ * and no flash of the wrong theme on first paint.
+ */
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 /* ---------------------------------------------------------------------------
    FlatSplit design tokens.
@@ -129,55 +139,57 @@
   --sidebar-ring: var(--ring);
 }
 
-.dark {
-  /* Night desk: deep blue-black, not neutral grey. */
-  --background: oklch(0.183 0.017 264);
-  --foreground: oklch(0.945 0.006 256);
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Night desk: deep blue-black, not neutral grey. */
+    --background: oklch(0.183 0.017 264);
+    --foreground: oklch(0.945 0.006 256);
 
-  --card: oklch(0.223 0.019 264);
-  --card-foreground: var(--foreground);
-  --popover: oklch(0.238 0.020 264);
-  --popover-foreground: var(--foreground);
+    --card: oklch(0.223 0.019 264);
+    --card-foreground: var(--foreground);
+    --popover: oklch(0.238 0.020 264);
+    --popover-foreground: var(--foreground);
 
-  --primary: oklch(0.685 0.148 262);
-  --primary-foreground: oklch(0.175 0.030 264);
+    --primary: oklch(0.685 0.148 262);
+    --primary-foreground: oklch(0.175 0.030 264);
 
-  --secondary: oklch(0.268 0.021 264);
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(0.262 0.019 264);
-  --muted-foreground: oklch(0.712 0.017 260);
-  --accent: oklch(0.312 0.038 263);
-  --accent-foreground: oklch(0.925 0.020 260);
+    --secondary: oklch(0.268 0.021 264);
+    --secondary-foreground: var(--foreground);
+    --muted: oklch(0.262 0.019 264);
+    --muted-foreground: oklch(0.712 0.017 260);
+    --accent: oklch(0.312 0.038 263);
+    --accent-foreground: oklch(0.925 0.020 260);
 
-  --destructive: oklch(0.665 0.176 26);
+    --destructive: oklch(0.665 0.176 26);
 
-  --rule: oklch(0.335 0.017 262);
-  --rule-strong: oklch(0.435 0.020 262);
-  --border: var(--rule);
-  --input: oklch(0.372 0.019 262);
-  --ring: oklch(0.685 0.148 262);
+    --rule: oklch(0.335 0.017 262);
+    --rule-strong: oklch(0.435 0.020 262);
+    --border: var(--rule);
+    --input: oklch(0.372 0.019 262);
+    --ring: oklch(0.685 0.148 262);
 
-  --credit: oklch(0.735 0.135 160);
-  --credit-soft: oklch(0.298 0.052 160);
-  --debit: oklch(0.715 0.152 30);
-  --debit-soft: oklch(0.305 0.062 30);
-  --warn: oklch(0.775 0.115 82);
-  --warn-soft: oklch(0.312 0.048 82);
+    --credit: oklch(0.735 0.135 160);
+    --credit-soft: oklch(0.298 0.052 160);
+    --debit: oklch(0.715 0.152 30);
+    --debit-soft: oklch(0.305 0.062 30);
+    --warn: oklch(0.775 0.115 82);
+    --warn-soft: oklch(0.312 0.048 82);
 
-  --chart-1: oklch(0.685 0.148 262);
-  --chart-2: oklch(0.735 0.135 160);
-  --chart-3: oklch(0.775 0.115 82);
-  --chart-4: oklch(0.715 0.152 30);
-  --chart-5: oklch(0.712 0.017 260);
+    --chart-1: oklch(0.685 0.148 262);
+    --chart-2: oklch(0.735 0.135 160);
+    --chart-3: oklch(0.775 0.115 82);
+    --chart-4: oklch(0.715 0.152 30);
+    --chart-5: oklch(0.712 0.017 260);
 
-  --sidebar: oklch(0.208 0.018 264);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.312 0.038 263);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--rule);
-  --sidebar-ring: var(--ring);
+    --sidebar: oklch(0.208 0.018 264);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: oklch(0.312 0.038 263);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--rule);
+    --sidebar-ring: var(--ring);
+  }
 }
 
 @layer base {
