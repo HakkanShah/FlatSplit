@@ -5,6 +5,7 @@ import { resolvePriceOn } from "@/lib/money/menu";
 import { Amount } from "@/components/money/amount";
 import { Button } from "@/components/ui/button";
 import { InviteCode } from "@/components/settings/invite-code";
+import { InstallPrompt } from "@/components/settings/install-prompt";
 import { AddGuest } from "@/components/settings/add-guest";
 import { AddAbsence } from "@/components/settings/add-absence";
 import { addAbsence, addMember } from "@/lib/actions/household";
@@ -158,6 +159,10 @@ export default async function SettingsPage({
             })}
           </ul>
         )}
+      </section>
+
+      <section className="mt-8">
+        <InstallPrompt />
       </section>
 
       <section className="mt-8">

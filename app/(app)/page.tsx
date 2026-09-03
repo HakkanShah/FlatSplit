@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Plus, UtensilsCrossed } from "lucide-react";
 import { requireContext } from "@/lib/data/context";
 import { getMealsOn, getMemberMonthFood } from "@/lib/data/meals";
 import { todayIST, formatMonthLong, formatDayRelative } from "@/lib/date/ist";
 import { Amount } from "@/components/money/amount";
 import { MealCard } from "@/components/today/meal-card";
-import { InputBar } from "@/components/today/input-bar";
+import { AssistantBar } from "@/components/ai/assistant-bar";
+import { confirmPendingAction, parseAndStage, rejectPendingAction } from "@/lib/actions/parse";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -27,16 +27,6 @@ export default async function TodayPage() {
 
   const lunch = meals.filter((m) => m.mealType === "lunch");
   const dinner = meals.filter((m) => m.mealType !== "lunch");
-
-  /**
-   * Phase 1: the sentence is carried into the manual form as a prefill, so the
-   * bar is useful before the parser exists. Phase 3 swaps this for a call to
-   * the parse endpoint, which returns a draft for the confirm sheet.
-   */
-  async function handleUtterance(utterance: string) {
-    "use server";
-    redirect(`/meals/new?utterance=${encodeURIComponent(utterance)}`);
-  }
 
   return (
     <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
@@ -79,7 +69,11 @@ export default async function TodayPage() {
         />
       </div>
 
-      <InputBar action={handleUtterance} />
+      <AssistantBar
+        parse={parseAndStage}
+        confirm={confirmPendingAction}
+        reject={rejectPendingAction}
+      />
     </div>
   );
 }

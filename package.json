@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -12,12 +12,14 @@
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "db:types:local": "node --experimental-strip-types scripts/gen-types.mts"
+    "db:types:local": "node --experimental-strip-types scripts/gen-types.mts",
+    "icons": "node --experimental-strip-types scripts/gen-icons.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
     "@date-fns/tz": "^1.5.0",
     "@google/genai": "^2.21.0",
+    "@serwist/next": "^9.5.12",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.115.0",
     "class-variance-authority": "^0.7.1",
@@ -30,6 +32,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "^0.0.1",
+    "serwist": "^9.5.12",
     "shadcn": "^4.20.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.6.0",

@@ -1,4 +1,21 @@
 import type { NextConfig } from "next";
+import withSerwistInit from "@serwist/next";
+
+/*
+ * Note on bundlers: `next dev` uses Turbopack, but `next build` is pinned to
+ * webpack (see the build script). @serwist/next is a webpack plugin, and under
+ * Turbopack its hook never runs -- the build succeeds and silently emits no
+ * public/sw.js, so the PWA simply does not exist. Revisit when Serwist ships
+ * Turbopack support.
+ */
+const withSerwist = withSerwistInit({
+  swSrc: "app/sw.ts",
+  swDest: "public/sw.js",
+  // A service worker in development caches half-built assets and then serves
+  // them after a change, which reads as "my edit did nothing".
+  disable: process.env.NODE_ENV === "development",
+  reloadOnOnline: true,
+});
 
 const nextConfig: NextConfig = {
   /*
@@ -12,4 +29,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);
