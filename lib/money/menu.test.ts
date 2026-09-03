@@ -118,4 +118,13 @@ describe("normalise", () => {
     expect(normalise("Veg-Rice")).toBe("veg rice");
     expect(normalise("  CHANA!! ")).toBe("chana");
   });
+
+  it("keeps Devanagari graphemes intact", () => {
+    // Decomposing first would split the vowel signs into combining marks, and
+    // the punctuation strip would then eat them -- silently mangling every
+    // Hindi item name and every "sabne" in an utterance.
+    expect(normalise("सबने")).toBe("सबने");
+    expect(normalise("डेढ़")).toBe("डेढ़");
+    expect(normalise("  वेज राइस ")).toBe("वेज राइस");
+  });
 });

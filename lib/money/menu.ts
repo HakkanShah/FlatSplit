@@ -106,10 +106,18 @@ export function normalise(value: string): string {
   return (
     value
       .toLowerCase()
-      .normalize("NFKD")
+      /*
+       * NFKC, not NFKD. Decomposing splits Devanagari vowel signs and the
+       * nukta into separate combining marks, and the punctuation strip below
+       * would then delete them -- turning "सबने" into "सबन" and "डेढ़" into
+       * "डेढ". Composing keeps those graphemes whole while still folding
+       * compatibility variants.
+       */
+      .normalize("NFKC")
       // Collapse punctuation and repeated spaces so "veg-rice" and "veg  rice"
-      // are the same string.
-      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      // are the same string. `\p{M}` keeps combining marks, which are letters'
+      // vowel signs in every Indic script, not punctuation.
+      .replace(/[^\p{L}\p{N}\p{M}\s]/gu, " ")
       .replace(/\s+/g, " ")
       // Trim last: stripping punctuation turns "chana!!" into "chana " and a
       // stray trailing space would defeat every exact match.
