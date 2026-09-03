@@ -19,3 +19,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     </div>
   );
 }
+
+/**
+ * Every screen here is per-user and reads the session cookie, so none of them
+ * may be prerendered into a shared static shell -- that would serve one
+ * flatmate's ledger to another. Declared explicitly rather than relying on
+ * `cookies()` to opt the route out for us.
+ */
+export const dynamic = "force-dynamic";

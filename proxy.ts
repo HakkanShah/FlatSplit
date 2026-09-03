@@ -5,6 +5,9 @@ import { createServerClient } from "@supabase/ssr";
  * Refreshes the Supabase session on every request and gates the app behind
  * sign-in.
  *
+ * Named `proxy` in a `proxy.ts` file: Next 16 renamed the middleware
+ * convention, and the old name now logs a deprecation warning on every build.
+ *
  * Two things have to be right here or auth breaks subtly:
  *
  *   1. `getUser()` is called on every pass. Server Components cannot write
@@ -18,7 +21,7 @@ import { createServerClient } from "@supabase/ssr";
 /** Paths reachable without a session. */
 const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/api/cron", "/manifest.webmanifest", "/icons"];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
