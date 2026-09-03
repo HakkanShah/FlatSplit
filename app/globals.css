@@ -1,26 +1,276 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+   FlatSplit design tokens.
+
+   Direction: a shared paper ledger, not a fintech dashboard. Cool paper (never
+   cream), an engineered sans + mono superfamily (IBM Plex), hairline rules
+   instead of stacked drop shadows, and exactly one loud element -- the daily
+   input bar. Numbers are the content: every rupee amount renders in tabular
+   mono so a column of them can be scanned and compared without reading each
+   digit. See docs/design.md for the rules components must follow.
+--------------------------------------------------------------------------- */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --font-sans: var(--font-plex-sans), var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-heading: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Domain colours: money has a direction, and it is never decorative. */
+  --color-credit: var(--credit);
+  --color-credit-soft: var(--credit-soft);
+  --color-debit: var(--debit);
+  --color-debit-soft: var(--debit-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Tight radii. A ledger has corners, not pills. */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.5);
+  --radius-4xl: calc(var(--radius) * 3);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Cool paper. Deliberately not cream -- this is ruled office stock. */
+  --background: oklch(0.984 0.003 250);
+  --foreground: oklch(0.22 0.024 264);
+
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  /* Ink blue. The single loud colour, spent on the input bar and one CTA. */
+  --primary: oklch(0.505 0.176 263);
+  --primary-foreground: oklch(0.985 0.004 250);
+
+  --secondary: oklch(0.955 0.005 256);
+  --secondary-foreground: oklch(0.28 0.026 264);
+  --muted: oklch(0.958 0.004 256);
+  --muted-foreground: oklch(0.505 0.019 262);
+  --accent: oklch(0.938 0.018 260);
+  --accent-foreground: oklch(0.28 0.05 263);
+
+  --destructive: oklch(0.545 0.196 26);
+
+  /* Hairlines carry the structure that shadows would elsewhere. */
+  --rule: oklch(0.905 0.006 258);
+  --rule-strong: oklch(0.815 0.010 258);
+  --border: var(--rule);
+  --input: oklch(0.878 0.008 258);
+  --ring: oklch(0.505 0.176 263);
+
+  /* Money direction. Never used decoratively. */
+  --credit: oklch(0.475 0.108 158);
+  --credit-soft: oklch(0.945 0.032 158);
+  --debit: oklch(0.525 0.172 27);
+  --debit-soft: oklch(0.958 0.026 30);
+  --warn: oklch(0.545 0.115 75);
+  --warn-soft: oklch(0.960 0.045 85);
+
+  --chart-1: oklch(0.505 0.176 263);
+  --chart-2: oklch(0.475 0.108 158);
+  --chart-3: oklch(0.545 0.115 75);
+  --chart-4: oklch(0.525 0.172 27);
+  --chart-5: oklch(0.505 0.019 262);
+
+  --radius: 0.5rem;
+
+  --sidebar: oklch(0.972 0.004 256);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.938 0.018 260);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--ring);
+}
+
+.dark {
+  /* Night desk: deep blue-black, not neutral grey. */
+  --background: oklch(0.183 0.017 264);
+  --foreground: oklch(0.945 0.006 256);
+
+  --card: oklch(0.223 0.019 264);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.238 0.020 264);
+  --popover-foreground: var(--foreground);
+
+  --primary: oklch(0.685 0.148 262);
+  --primary-foreground: oklch(0.175 0.030 264);
+
+  --secondary: oklch(0.268 0.021 264);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.262 0.019 264);
+  --muted-foreground: oklch(0.712 0.017 260);
+  --accent: oklch(0.312 0.038 263);
+  --accent-foreground: oklch(0.925 0.020 260);
+
+  --destructive: oklch(0.665 0.176 26);
+
+  --rule: oklch(0.335 0.017 262);
+  --rule-strong: oklch(0.435 0.020 262);
+  --border: var(--rule);
+  --input: oklch(0.372 0.019 262);
+  --ring: oklch(0.685 0.148 262);
+
+  --credit: oklch(0.735 0.135 160);
+  --credit-soft: oklch(0.298 0.052 160);
+  --debit: oklch(0.715 0.152 30);
+  --debit-soft: oklch(0.305 0.062 30);
+  --warn: oklch(0.775 0.115 82);
+  --warn-soft: oklch(0.312 0.048 82);
+
+  --chart-1: oklch(0.685 0.148 262);
+  --chart-2: oklch(0.735 0.135 160);
+  --chart-3: oklch(0.775 0.115 82);
+  --chart-4: oklch(0.715 0.152 30);
+  --chart-5: oklch(0.712 0.017 260);
+
+  --sidebar: oklch(0.208 0.018 264);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.312 0.038 263);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-sans;
+    /* Never re-scale the layout when the keyboard or mic sheet opens on iOS. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* Home-screen PWA: keep content clear of the notch. */
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /* One focus treatment everywhere, always visible, never removed. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Inputs at >=16px so mobile Safari does not zoom the viewport on focus. */
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 1em);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* --- Numerals -----------------------------------------------------------
+     Every rupee amount uses .num. Tabular + slashed zero means a column of
+     amounts aligns digit-for-digit and 0 never reads as O. Amounts are always
+     right-aligned in a vertical list so the paise line up.
+  ------------------------------------------------------------------------ */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings: "tnum" 1, "zero" 1;
+    letter-spacing: -0.01em;
+  }
+
+  /* The one number on a screen that is allowed to be big. */
+  .num-display {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings: "tnum" 1, "zero" 1;
+    font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+
+  .text-credit {
+    color: var(--credit);
+  }
+  .text-debit {
+    color: var(--debit);
+  }
+
+  /* Structure by hairline, not by shadow. The default container is a ruled
+     row; only genuinely floating surfaces get elevation. */
+  .ruled > * + * {
+    border-top: 1px solid var(--rule);
+  }
+
+  /* The single elevated element in the app: the daily input bar. */
+  .lift-input {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent),
+      0 1px 2px oklch(0.22 0.024 264 / 0.06),
+      0 8px 24px -6px oklch(0.22 0.024 264 / 0.18);
+  }
+
+  /* Comfortable one-handed hit target. WCAG 2.5.8 floors at 24px; phones and
+     thumbs want more. Applied to every interactive row in a list. */
+  .tap {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
