@@ -4,7 +4,7 @@ import { requireContext } from "@/lib/data/context";
 import { getSerialisedMenu } from "@/lib/data/menu";
 import { createMeal } from "@/lib/actions/meals";
 import { MealForm } from "@/components/meals/meal-form";
-import { currentMealDate, defaultMealType, todayIST } from "@/lib/date/ist";
+import { currentMealDate, defaultMealType } from "@/lib/date/ist";
 import { isISODate } from "@/lib/date/civil";
 
 /**

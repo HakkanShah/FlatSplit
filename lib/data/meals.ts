@@ -35,6 +35,8 @@ export type MealView = {
   readonly paidByMemberId: string | null;
   readonly note: string | null;
   readonly rawInput: string | null;
+  /** Voided meals are still readable on their own page; they just stop counting. */
+  readonly status: "pending" | "confirmed" | "void";
   readonly lines: readonly MealLineView[];
   /** Per-person totals across all lines, largest first. */
   readonly memberTotals: readonly MealShareView[];
@@ -43,7 +45,7 @@ export type MealView = {
 /** The nested select PostgREST needs to fetch a meal and its children at once. */
 const MEAL_SELECT = `
   id, meal_date, meal_type, source, vendor_id, total_paise,
-  paid_by_member_id, note, raw_input,
+  paid_by_member_id, note, raw_input, status,
   meal_line_items (
     id, description, quantity, unit_price_paise, line_total_paise, position,
     meal_line_shares ( member_id, quantity, amount_paise )
@@ -60,6 +62,7 @@ type RawMeal = {
   paid_by_member_id: string | null;
   note: string | null;
   raw_input: string | null;
+  status: "pending" | "confirmed" | "void";
   meal_line_items: {
     id: string;
     description: string;
@@ -111,6 +114,7 @@ function toMealView(row: RawMeal): MealView {
     paidByMemberId: row.paid_by_member_id,
     note: row.note,
     rawInput: row.raw_input,
+    status: row.status,
     lines,
     memberTotals: [...totals.entries()]
       .map(([memberId, v]) => ({
