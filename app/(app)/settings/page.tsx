@@ -162,6 +162,23 @@ export default async function SettingsPage({
       </section>
 
       <section className="mt-8">
+        <div className="mb-2 flex items-baseline justify-between">
+          <h2 className="text-sm font-semibold">History</h2>
+          <Button
+            size="sm"
+            variant="outline"
+            className="tap"
+            render={<Link href="/settings/history" />}
+          >
+            View
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Every change to the ledger, with who made it. Append-only.
+        </p>
+      </section>
+
+      <section className="mt-8">
         <InstallPrompt />
       </section>
 
