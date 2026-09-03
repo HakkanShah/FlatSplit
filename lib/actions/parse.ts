@@ -99,11 +99,38 @@ async function loadDraftContext(): Promise<{
   };
 }
 
+/** Append one turn to the transcript. Never blocks the user's entry. */
+async function record(
+  householdId: string,
+  memberId: string | null,
+  role: "user" | "assistant",
+  body: string,
+  kind: string,
+  payload: unknown = null,
+  pendingActionId: string | null = null,
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("assistant_messages").insert({
+    household_id: householdId,
+    member_id: memberId,
+    role,
+    body,
+    kind,
+    payload: payload as never,
+    pending_action_id: pendingActionId,
+  });
+
+  // A transcript that fails to write is a nuisance, not a reason to lose the
+  // entry the user just made.
+  if (error) console.error("assistant_messages insert failed", error.message);
+}
+
 export async function parseAndStage(utterance: string): Promise<ActionResult<ParseOutcome>> {
   const trimmed = utterance.trim();
   if (trimmed === "") return { ok: false, error: "Say something first." };
 
   const household = await requireContext();
+  await record(household.householdId, household.me.id, "user", trimmed, "utterance");
   const loaded = await loadDraftContext();
 
   const parsed = await parseUtterance(trimmed, {
@@ -117,6 +144,7 @@ export async function parseAndStage(utterance: string): Promise<ActionResult<Par
   if (!parsed.ok) {
     // Every AI action has a form equivalent, so an outage degrades to the form
     // rather than to an error.
+    await record(household.householdId, null, "assistant", parsed.message, "fallback");
     return {
       ok: true,
       data: { kind: "fallback", message: parsed.message, utterance: trimmed },
@@ -127,12 +155,15 @@ export async function parseAndStage(utterance: string): Promise<ActionResult<Par
   // answerable questions is a fixed enum -- the model never writes SQL.
   if (parsed.toolName === "ask_question") {
     const answer = await runReport(parsed.payload, loaded.context, household.householdId);
+    await record(household.householdId, null, "assistant", answer.headline, "answer", answer);
     return { ok: true, data: { kind: "answer", answer } };
   }
 
   const draft = buildDraft(parsed.toolName, parsed.payload, loaded.context);
 
   if (draft.preview.kind === "clarification") {
+    const question = draft.preview.question ?? draft.summary;
+    await record(household.householdId, null, "assistant", question, "clarification");
     return {
       ok: true,
       data: {
@@ -163,6 +194,16 @@ export async function parseAndStage(utterance: string): Promise<ActionResult<Par
     .single();
 
   if (error) return { ok: false, error: humaniseDbError(error.message) };
+
+  await record(
+    household.householdId,
+    null,
+    "assistant",
+    draft.summary,
+    "draft",
+    { title: draft.title, ...draft.preview },
+    data.id,
+  );
 
   return { ok: true, data: { kind: "draft", actionId: data.id, draft } };
 }

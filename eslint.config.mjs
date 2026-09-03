@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Serwist compiles the service worker into public/ at build time. It is
+    // generated, minified, and not ours to lint.
+    "public/sw.js",
+    "public/sw.js.map",
   ]),
 ]);
 

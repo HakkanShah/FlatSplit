@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, UtensilsCrossed } from "lucide-react";
+import { Plus, Settings, UtensilsCrossed } from "lucide-react";
 import { requireContext } from "@/lib/data/context";
 import { getMealsOn, getMemberMonthFood } from "@/lib/data/meals";
 import { todayIST, formatMonthLong, formatDayRelative } from "@/lib/date/ist";
@@ -40,6 +40,14 @@ export default async function TodayPage() {
               {greeting()}, {context.me.displayName}
             </h1>
           </div>
+
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            className="tap -mr-2 flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <Settings className="size-5" aria-hidden="true" />
+          </Link>
         </div>
 
         {/* The user's own running total: the number they actually came to see. */}

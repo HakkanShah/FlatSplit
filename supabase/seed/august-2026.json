@@ -1,0 +1,187 @@
+{
+  "$comment": [
+    "PLACEHOLDER DATA — replace with the real August 2026 ledger from the photo.",
+    "",
+    "This file is the single input to the end-to-end acceptance test in",
+    "lib/db/seed.test.ts. That test replays every entry below through the real",
+    "write API against a real Postgres, then asserts the computed per-person",
+    "totals equal `expectedTotals` to the rupee.",
+    "",
+    "The numbers here are representative, not real: they exercise every path",
+    "the handwritten ledger uses (an odd split, halves, a guest, an absence,",
+    "a mid-month price change) so the harness is proven before the real data",
+    "arrives. Transcribing the photo means replacing `menu`, `meals`, `bills`,",
+    "`absences` and `expectedTotals` — nothing else changes.",
+    "",
+    "expectedTotals are the handwritten COLUMN TOTALS from the page, in paise.",
+    "They are written down independently of the entries so the test is a real",
+    "check rather than a restatement of its own input."
+  ],
+
+  "month": "2026-08-01",
+  "household": "Flat 3B",
+
+  "members": [
+    { "key": "hakkan", "name": "Hakkan", "isResident": true, "joinedOn": "2024-01-01" },
+    { "key": "suman", "name": "Suman", "isResident": true, "joinedOn": "2024-01-01" },
+    { "key": "jj", "name": "JJ", "isResident": true, "joinedOn": "2024-01-01" },
+    {
+      "key": "rahul",
+      "name": "Rahul",
+      "isResident": false,
+      "joinedOn": "2026-08-05",
+      "leftOn": "2026-08-08"
+    }
+  ],
+
+  "vendor": "Paripati",
+
+  "menu": [
+    {
+      "key": "roti",
+      "name": "roti",
+      "unit": "piece",
+      "allowsFractional": false,
+      "aliases": ["rooti", "ruti", "chapati"],
+      "prices": [
+        { "paise": 800, "from": "2024-01-01", "to": "2026-08-20" },
+        { "paise": 900, "from": "2026-08-21" }
+      ]
+    },
+    {
+      "key": "chana",
+      "name": "chana",
+      "unit": "plate",
+      "allowsFractional": true,
+      "aliases": ["chola"],
+      "prices": [{ "paise": 2900, "from": "2024-01-01" }]
+    },
+    {
+      "key": "vegRice",
+      "name": "veg rice",
+      "unit": "plate",
+      "allowsFractional": true,
+      "aliases": [],
+      "prices": [{ "paise": 4500, "from": "2024-01-01" }]
+    },
+    {
+      "key": "eggRice",
+      "name": "egg rice",
+      "unit": "plate",
+      "allowsFractional": true,
+      "aliases": [],
+      "prices": [{ "paise": 5500, "from": "2024-01-01" }]
+    }
+  ],
+
+  "absences": [
+    { "member": "suman", "start": "2026-08-01", "end": "2026-08-15", "note": "village" }
+  ],
+
+  "meals": [
+    {
+      "date": "2026-08-02",
+      "type": "dinner",
+      "lines": [
+        {
+          "item": "roti",
+          "quantity": 13,
+          "perPerson": { "hakkan": 5, "jj": 4, "suman": 4 }
+        },
+        {
+          "item": "chana",
+          "quantity": 1.5,
+          "perPerson": { "hakkan": 0.5, "jj": 0.5, "suman": 0.5 }
+        }
+      ]
+    },
+    {
+      "date": "2026-08-06",
+      "type": "lunch",
+      "lines": [
+        {
+          "item": "vegRice",
+          "quantity": 3,
+          "perPerson": { "hakkan": 1, "jj": 1, "rahul": 1 }
+        }
+      ]
+    },
+    {
+      "date": "2026-08-07",
+      "type": "dinner",
+      "lines": [
+        {
+          "item": "roti",
+          "quantity": 10,
+          "perPerson": { "hakkan": 4, "jj": 3, "rahul": 3 }
+        },
+        {
+          "item": "eggRice",
+          "quantity": 2,
+          "perPerson": { "hakkan": 1, "rahul": 1 }
+        }
+      ]
+    },
+    {
+      "date": "2026-08-25",
+      "type": "dinner",
+      "lines": [
+        {
+          "item": "roti",
+          "quantity": 9,
+          "perPerson": { "hakkan": 3, "jj": 3, "suman": 3 }
+        }
+      ]
+    }
+  ],
+
+  "bills": [
+    {
+      "label": "August rent",
+      "category": "rent",
+      "periodStart": "2026-08-01",
+      "periodEnd": "2026-08-31",
+      "totalPaise": 1200000,
+      "splitRule": "equal",
+      "paidBy": "hakkan"
+    },
+    {
+      "label": "August electricity",
+      "category": "electricity",
+      "periodStart": "2026-08-01",
+      "periodEnd": "2026-08-31",
+      "totalPaise": 312000,
+      "splitRule": "by_present_days",
+      "paidBy": "hakkan"
+    },
+    {
+      "label": "August wifi",
+      "category": "wifi",
+      "periodStart": "2026-08-01",
+      "periodEnd": "2026-08-15",
+      "totalPaise": 90000,
+      "splitRule": "by_present_days",
+      "paidBy": "jj"
+    }
+  ],
+
+  "expectedTotals": {
+    "$comment": "Handwritten column totals from the ledger page, in paise.",
+
+    "food": {
+      "hakkan": 21350,
+      "suman": 7350,
+      "jj": 14250,
+      "rahul": 12400
+    },
+
+    "vendorGrandTotal": 55350,
+
+    "bills": {
+      "hakkan": 569000,
+      "suman": 464000,
+      "jj": 569000,
+      "rahul": 0
+    }
+  }
+}

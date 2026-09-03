@@ -128,6 +128,7 @@ describe("migrations", () => {
 
     expect(names).toEqual([
       "absences",
+      "assistant_messages",
       "audit_log",
       "bill_shares",
       "bills",

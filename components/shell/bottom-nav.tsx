@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Receipt, Scale, Settings, Sun } from "lucide-react";
+import { CalendarDays, MessageSquare, Receipt, Scale, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -10,16 +10,17 @@ import { cn } from "@/lib/utils";
  *
  * At the bottom because this is a phone app used one-handed, usually while
  * standing in a kitchen. Five destinations is the ceiling for a thumb-width
- * target row; Statement lives inside Month, and Chat is reached from the input
- * bar on Today rather than taking a slot of its own.
+ * target row: Statement lives inside Month and Balances, and Settings is
+ * reached from the header rather than spending a slot on a screen people open
+ * once a month.
  */
 
 const LINKS = [
   { href: "/", label: "Today", icon: Sun },
+  { href: "/chat", label: "Assistant", icon: MessageSquare },
   { href: "/month", label: "Month", icon: CalendarDays },
   { href: "/bills", label: "Bills", icon: Receipt },
   { href: "/balances", label: "Balances", icon: Scale },
-  { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 export function BottomNav() {

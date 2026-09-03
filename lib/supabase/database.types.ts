@@ -77,6 +77,64 @@ export type Database = {
           },
         ];
       };
+      assistant_messages: {
+        Row: {
+          id: number;
+          household_id: string;
+          member_id: string | null;
+          role: Database["public"]["Enums"]["assistant_role"];
+          body: string;
+          kind: string;
+          payload: Json | null;
+          pending_action_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          household_id: string;
+          member_id?: string | null;
+          role: Database["public"]["Enums"]["assistant_role"];
+          body: string;
+          kind?: string;
+          payload?: Json | null;
+          pending_action_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          household_id?: string;
+          member_id?: string | null;
+          role?: Database["public"]["Enums"]["assistant_role"];
+          body?: string;
+          kind?: string;
+          payload?: Json | null;
+          pending_action_id?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assistant_messages_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assistant_messages_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assistant_messages_pending_action_id_fkey";
+            columns: ["pending_action_id"];
+            isOneToOne: false;
+            referencedRelation: "pending_actions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           id: number;
@@ -1955,6 +2013,7 @@ export type Database = {
     };
     CompositeTypes: Record<string, never>;
     Enums: {
+      assistant_role: "user" | "assistant";
       audit_source: "ui" | "ai" | "system";
       bill_category: "rent" | "electricity" | "gas_cylinder" | "wifi" | "water" | "grocery" | "other";
       entry_status: "pending" | "confirmed" | "void";

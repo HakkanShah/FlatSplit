@@ -1,36 +1,155 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FlatSplit
 
-## Getting Started
+A shared ledger for one flat: rent split equally, utilities split by days
+present, and food from the tiffin vendor split by what each person actually
+ate. Type or speak a sentence, check the draft, tap Confirm.
 
-First, run the development server:
+> "aaj raat Paripati se 13 roti aur 1½ plate chana mangaya jisme 4 roti Suman,
+> 4 roti JJ aur 5 roti Hakkan ne khaya aur sabne ½ plate karke chana"
+
+…becomes two priced line items, three correctly-weighted per-person shares, and
+a total that reconciles with the single bill Paripati sends at month end.
+
+---
+
+## The rules this codebase is built around
+
+These are correctness constraints, not preferences. Each one is enforced
+somewhere you cannot route around.
+
+| Rule | Where it is enforced |
+| --- | --- |
+| Money is never a float | `Paise` is a branded `bigint`; a `numeric`/`float8` money column fails a schema test |
+| The LLM never does arithmetic | No tool schema has a field for a computed amount; totals come from `lib/money` |
+| The LLM never writes to the database | It produces a `pending_actions` row; a human taps Confirm; `apply_pending_action` writes |
+| Splits sum exactly | `assertSharesSumTo` on every split, **and** deferred constraint triggers in SQL |
+| Every table has RLS | A test asserts no `public` table lacks it, and no view lacks `security_invoker` |
+| AI keys stay server-side | `lib/ai/parse.ts` is `server-only`; nothing is `NEXT_PUBLIC_` |
+| Nothing is hard-deleted | Entries are voided with a reason and an audit row |
+| Timezone is `Asia/Kolkata` | Dates resolve server-side; `lib/date/civil.ts` never touches `Date` |
+
+The one that shapes the most code is the third. The model's only job is turning
+a sentence into *intent*. Everything after `parseUtterance` returns is
+deterministic TypeScript.
+
+## Getting it running
+
+You need Node 22+, a free Supabase project, and a Google OAuth client.
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Fill in `.env.local`:
+
+| Variable | Where it comes from |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same page |
+| `SUPABASE_SERVICE_ROLE_KEY` | same page. Used **only** by the cron route |
+| `GEMINI_API_KEY` | [AI Studio](https://aistudio.google.com/apikey), free tier |
+| `GROQ_API_KEY` | [Groq console](https://console.groq.com), free tier. Optional fallback |
+| `CRON_SECRET` | any long random string |
+
+The AI keys are optional. Without them the app runs in full — every AI action
+has a form equivalent, and an unreachable model opens the form instead.
+
+### Database
+
+```bash
+npx supabase link --project-ref YOUR-PROJECT-REF
+npx supabase db push
+```
+
+Then in the Supabase dashboard:
+
+1. **Authentication → Providers → Google.** Enable it, paste your OAuth client
+   id and secret, and add `https://YOUR-PROJECT.supabase.co/auth/v1/callback`
+   as an authorised redirect URI in Google Cloud Console.
+2. **Authentication → URL Configuration.** Add `http://localhost:3000/**` and
+   your deployed origin to the redirect allow-list.
+
+Magic links are deliberately not used: Supabase's built-in SMTP on the free
+tier is rate-limited to a handful of messages an hour, which is unusable for a
+flat where three people sign in on three phones.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in, create the flat, share the invite code, and add the menu under
+Settings → Menu so meals price themselves.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev             # Turbopack
+npm run build           # webpack -- see "A note on bundlers" below
+npm test                # the whole suite
+npm run typecheck
+npm run check           # typecheck + lint + test
+npm run db:types:local  # regenerate types from the migrations, no Docker
+npm run db:types        # the canonical Supabase generator, once linked
+npm run icons           # regenerate the PWA icon set
+```
 
-## Learn More
+## How it is put together
 
-To learn more about Next.js, take a look at the following resources:
+```
+lib/money/      the money engine. No other part of the app may do rupee arithmetic
+lib/date/       civil.ts is integer date maths (no `Date`); ist.ts is "now" in Kolkata
+lib/ai/         tool schemas, parseUtterance, resolvers, draft building, reports
+lib/actions/    server actions. Recompute every amount before writing
+lib/data/       reads. lib/supabase/rows.ts is where wire numbers become Paise
+supabase/       migrations, and the seed ledger the acceptance test replays
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Testing without Docker
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The schema tests apply the **real** migration files to
+[PGlite](https://pglite.dev) — Postgres compiled to WebAssembly, running
+in-process. So `npm test` exercises the actual triggers, exclusion constraints
+and RLS policies with no Docker and no cloud project.
 
-## Deploy on Vercel
+`lib/supabase/database.types.ts` is generated the same way, which is why the
+types cannot drift from the schema before the project is linked.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### The acceptance test that matters
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`lib/db/seed.test.ts` replays a whole month from
+`supabase/seed/august-2026.json` through the real write API and asserts the
+per-person totals match the handwritten column totals to the rupee.
+
+> **Pending:** that file currently holds representative placeholder data. The
+> real August 2026 ledger photo has not been supplied. The harness is complete
+> — transcribing the photo into that JSON is the only change needed.
+
+### A note on bundlers
+
+`next dev` uses Turbopack. `next build` is pinned to webpack because
+`@serwist/next` is a webpack plugin: under Turbopack the build *succeeds* and
+silently emits no service worker, so the PWA quietly does not exist. Revisit
+when Serwist supports Turbopack.
+
+### Deploying
+
+Push to a GitHub repo and import it on Vercel (Hobby is enough). Add the same
+environment variables, plus `NEXT_PUBLIC_SITE_URL` set to your deployed origin
+so the OAuth callback returns to the right place. `vercel.json` already
+registers the daily cron.
+
+## Design
+
+See [docs/design.md](docs/design.md). Short version: a paper ledger three
+friends share, not a fintech dashboard. Cool paper, IBM Plex, hairline rules
+instead of shadows, and exactly one loud element — the daily input bar. Every
+rupee amount renders in tabular mono so a column of them can be scanned without
+reading each digit.
+
+## Not in v1
+
+Offline writes, multi-household switching, OCR, push notifications, WhatsApp
+integration, receipt photos, recurring bills, payment gateways. Nothing in the
+schema blocks them: `household_id` is on every table, and entries are
+append-friendly.
