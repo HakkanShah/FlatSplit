@@ -72,18 +72,22 @@ export function AssistantBar({
 
   return (
     <>
-      {answer ? (
-        <div className="px-4 pb-3">
-          <AnswerCard
-            headline={answer.headline}
-            detail={answer.detail}
-            rows={answer.rows}
-            onDismiss={() => setAnswer(null)}
-          />
-        </div>
-      ) : null}
+      {/* One docked stack: an answer, when there is one, sitting directly on
+          top of the bar that produced it, both clearing the nav. */}
+      <div className="above-dock mx-auto w-full max-w-lg">
+        {answer ? (
+          <div className="px-3 pb-2">
+            <AnswerCard
+              headline={answer.headline}
+              detail={answer.detail}
+              rows={answer.rows}
+              onDismiss={() => setAnswer(null)}
+            />
+          </div>
+        ) : null}
 
-      <InputBar action={handle} />
+        <InputBar action={handle} />
+      </div>
 
       {draft ? (
         <ConfirmSheet

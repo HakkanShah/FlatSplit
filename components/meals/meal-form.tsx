@@ -258,7 +258,7 @@ export function MealForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-6 pb-28">
-      <section className="space-y-4 rounded-lg border bg-card p-4">
+      <section className="space-y-4 paper p-4">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="meal-date">Date</Label>
@@ -365,7 +365,7 @@ export function MealForm({
         </Button>
       </section>
 
-      <section className="space-y-3 rounded-lg border bg-card p-4">
+      <section className="space-y-3 paper p-4">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-semibold">This meal</h2>
           <Amount paise={mealTotal} size="lg" />
@@ -413,7 +413,7 @@ export function MealForm({
 
       {/* Primary action pinned low, reachable one-handed. */}
       <div
-        className="fixed inset-x-0 bottom-16 z-30 border-t bg-background/95 px-4 py-3 backdrop-blur"
+        className="above-dock tray border-x-0 border-b-0 px-4 py-3"
         style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
       >
         <div className="mx-auto flex max-w-lg items-center gap-3">
@@ -466,7 +466,7 @@ function LineEditor({
     item !== undefined && !item.allowsFractional && !Number.isInteger(quantity);
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="paper">
       <div className="flex items-start gap-2 border-b p-3">
         <div className="flex-1 space-y-2">
           <Label htmlFor={`item-${line.key}`} className="sr-only">

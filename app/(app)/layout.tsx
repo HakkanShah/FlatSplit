@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <DemoBanner />
       {/* Realtime needs a live Supabase connection; the demo has none. */}
       {isDemoMode() ? null : <RealtimeRefresh householdId={context.householdId} />}
-      <div className="mx-auto w-full max-w-lg flex-1 pb-6">{children}</div>
+      <main className="mx-auto w-full max-w-lg flex-1">{children}</main>
       <BottomNav />
     </div>
   );

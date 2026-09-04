@@ -43,7 +43,7 @@ export default async function SignInPage({
           maths takes care of itself.
         </p>
 
-        <dl className="ruled mt-10 rounded-lg border bg-card">
+        <dl className="ruled mt-10 paper">
           {[
             ["Rent", "Split equally"],
             ["Utilities", "Split by days you were here"],

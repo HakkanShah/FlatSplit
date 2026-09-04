@@ -58,7 +58,9 @@ export function Amount({
         resolvedTone === "muted" && "text-muted-foreground",
         resolvedTone === "credit" && "text-credit",
         resolvedTone === "debit" && "text-debit",
-        "tabular-nums",
+        // Never let an amount break: a squeezed column used to wrap the sign
+        // onto its own line, so "+₹5,042.59" read as a stray "+" above a number.
+        "shrink-0 whitespace-nowrap tabular-nums",
         className,
       )}
       // Screen readers should hear "45 rupees 50 paise", not "rupee four five".

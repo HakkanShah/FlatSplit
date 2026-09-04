@@ -23,7 +23,7 @@ export function InviteCode({ code }: { readonly code: string }) {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3">
+    <div className="flex items-center gap-3 paper px-4 py-3">
       <code className="num flex-1 text-lg tracking-[0.25em]">{code}</code>
       <Button variant="outline" size="sm" className="tap" onClick={() => void copy()}>
         {copied ? (

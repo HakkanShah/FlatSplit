@@ -34,7 +34,7 @@ export default async function StatementPage({
   const nextMonth = monthKey(addDays(endOfMonth(month), 1));
 
   return (
-    <div className="px-4 pb-24 pt-6">
+    <div className="px-4 pb-dock pt-6">
       <div className="flex items-baseline justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">{statement.monthLabel}</h1>
         {statement.lockedAt ? (
@@ -81,12 +81,17 @@ export default async function StatementPage({
             <Amount paise={vendor.totalPaise} size="display" />
           </div>
 
-          <ul className="ruled">
+          <ul className="paper ruled mt-3 overflow-hidden">
             {statement.food
               .filter((f) => f.vendorPaise > 0n)
               .map((f) => (
-                <li key={f.memberId} className="flex items-baseline justify-between py-2.5">
-                  <span className="text-sm">{f.displayName}</span>
+                <li
+                  key={f.memberId}
+                  className="flex items-baseline justify-between px-4 py-2.5"
+                >
+                  <span className="text-sm">
+                    {f.memberId === context.me.id ? "You" : f.displayName}
+                  </span>
                   <Amount
                     paise={f.vendorPaise}
                     tone={f.memberId === context.me.id ? "default" : "muted"}
@@ -129,7 +134,7 @@ export default async function StatementPage({
         ) : (
           <div className="space-y-4 pt-3">
             {statement.bills.map((bill) => (
-              <div key={bill.id} className="rounded-lg border bg-card">
+              <div key={bill.id} className="paper">
                 <div className="flex items-baseline justify-between gap-3 px-4 py-2.5">
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-medium">{bill.label}</h3>

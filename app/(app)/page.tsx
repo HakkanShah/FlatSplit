@@ -29,7 +29,7 @@ export default async function TodayPage() {
   const dinner = meals.filter((m) => m.mealType !== "lunch");
 
   return (
-    <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
+    <div className="flex min-h-dvh flex-col pb-dock-bar">
       <header className="px-4 pb-2 pt-6">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -144,7 +144,7 @@ function EmptyMeal({
   readonly label: string;
 }) {
   return (
-    <div className="rounded-lg border border-dashed px-4 py-6 text-center">
+    <div className="well border-dashed px-4 py-6 text-center">
       <UtensilsCrossed
         className="mx-auto size-5 text-muted-foreground"
         strokeWidth={1.5}

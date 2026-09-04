@@ -28,7 +28,7 @@ export default async function MealPage({ params }: { params: Promise<{ id: strin
     context.members.find((m) => m.id === memberId)?.displayName ?? "Unknown";
 
   return (
-    <div className="px-4 pb-24 pt-5">
+    <div className="px-4 pb-dock pt-5">
       <Link
         href={`/month/${meal.mealDate}`}
         className="tap -ml-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-muted-foreground hover:text-foreground"
@@ -58,7 +58,7 @@ export default async function MealPage({ params }: { params: Promise<{ id: strin
 
       <section className="mt-6 space-y-4">
         {meal.lines.map((line) => (
-          <div key={line.id} className="rounded-lg border bg-card">
+          <div key={line.id} className="paper">
             <div className="flex items-baseline justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-semibold">{line.description}</h2>
@@ -92,7 +92,7 @@ export default async function MealPage({ params }: { params: Promise<{ id: strin
 
       <section className="mt-6">
         <h2 className="mb-2 text-sm font-semibold">Per person</h2>
-        <ul className="ruled rounded-lg border bg-card px-4">
+        <ul className="ruled paper px-4">
           {meal.memberTotals.map((share) => (
             <li key={share.memberId} className="flex items-baseline justify-between py-2.5">
               <span className="text-sm">{nameOf(share.memberId)}</span>

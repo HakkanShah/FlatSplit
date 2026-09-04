@@ -1,23 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import {
-  IBM_Plex_Mono,
-  IBM_Plex_Sans,
-  IBM_Plex_Sans_Devanagari,
-} from "next/font/google";
+import { Figtree, IBM_Plex_Mono, IBM_Plex_Sans_Devanagari } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 /**
- * One superfamily, two roles. Plex Sans carries the interface; Plex Mono
- * carries every rupee amount so columns of money align digit-for-digit.
- * Plex Sans Devanagari is a fallback, not a third voice -- Hinglish input is
- * mostly Latin script, but a user may type "डेढ़ प्लेट" and the raw utterance
- * is echoed back verbatim on the confirm sheet.
+ * Two roles, two faces.
+ *
+ * Figtree carries the interface: geometric-humanist with softened terminals,
+ * which sits naturally against the rounded, bevelled surfaces without tipping
+ * into anything childish -- this is still a record of money.
+ *
+ * IBM Plex Mono carries every rupee amount, so columns of figures align
+ * digit-for-digit however tactile the surface behind them gets.
+ *
+ * Plex Sans Devanagari is a fallback, not a third voice: Hinglish input is
+ * mostly Latin script, but a raw utterance may contain Devanagari and is
+ * echoed back verbatim on the confirm sheet.
  */
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
+const ui = Figtree({
+  variable: "--font-ui",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -69,7 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${plexSans.variable} ${plexMono.variable} ${plexDevanagari.variable} h-full antialiased`}
+      className={`${ui.variable} ${plexMono.variable} ${plexDevanagari.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         {children}

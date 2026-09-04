@@ -33,7 +33,7 @@ export default async function BillsPage() {
   const bills = isDemoMode() ? demoBillList() : await loadBills(context.householdId);
 
   return (
-    <div className="px-4 pb-24 pt-6">
+    <div className="px-4 pb-dock pt-6">
       <div className="flex items-baseline justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Bills</h1>
         <Button size="sm" className="tap" render={<Link href="/bills/new" />}>
@@ -43,7 +43,7 @@ export default async function BillsPage() {
       </div>
 
       {bills.length === 0 ? (
-        <p className="mt-8 rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className="mt-8 well border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
           No bills yet. Rent, electricity, wifi and the gas cylinder go here.
         </p>
       ) : (
@@ -54,7 +54,7 @@ export default async function BillsPage() {
             );
 
             return (
-              <li key={bill.id} className="rounded-lg border bg-card">
+              <li key={bill.id} className="paper">
                 <div className="flex items-baseline justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">
                     <h2 className="truncate text-sm font-semibold">{bill.label}</h2>

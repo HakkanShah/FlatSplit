@@ -27,6 +27,13 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: import.meta.dirname,
   },
+
+  /*
+   * The dev overlay's floating badge sits bottom-left, exactly on top of the
+   * first item in the bottom nav. On a phone that makes "Today" untappable and
+   * makes the nav impossible to review honestly.
+   */
+  devIndicators: false,
 };
 
 export default withSerwist(nextConfig);

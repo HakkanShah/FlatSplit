@@ -53,7 +53,7 @@ export function ShareStatement({
         Share the summary
       </Button>
 
-      <details className="rounded-lg border bg-card">
+      <details className="paper">
         <summary className="tap cursor-pointer px-4 py-3 text-sm font-medium">
           Preview the message
         </summary>

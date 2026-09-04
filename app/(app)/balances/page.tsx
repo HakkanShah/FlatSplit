@@ -28,7 +28,7 @@ export default async function BalancesPage() {
   const outstandingTotal = outstanding.reduce((a, o) => a + o.amountPaise, 0n);
 
   return (
-    <div className="px-4 pb-24 pt-6">
+    <div className="px-4 pb-dock pt-6">
       <h1 className="text-2xl font-semibold tracking-tight">Balances</h1>
 
       {mine ? (
@@ -67,23 +67,22 @@ export default async function BalancesPage() {
 
       <section className="mt-8">
         <h2 className="mb-2 text-sm font-semibold">Everyone</h2>
-        <ul className="ruled rounded-lg border bg-card">
+        <ul className="paper ruled overflow-hidden">
           {settlement.balances.map((b) => (
-            <li key={b.memberId} className="flex items-baseline justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{b.displayName}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  paid <Amount paise={b.totalPaidPaise} size="sm" tone="muted" /> · charged{" "}
-                  <Amount paise={b.totalOwedPaise} size="sm" tone="muted" />
-                </p>
+            <li key={b.memberId} className="px-4 py-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="truncate text-sm font-semibold">
+                  {b.memberId === context.me.id ? "You" : b.displayName}
+                </span>
+                <Amount paise={b.netPaise} tone="auto" signed size="lg" />
               </div>
-              <Amount paise={b.netPaise} tone="auto" signed size="lg" />
+              <p className="mt-1 text-xs text-muted-foreground">
+                paid <Amount paise={b.totalPaidPaise} size="sm" tone="muted" /> · charged{" "}
+                <Amount paise={b.totalOwedPaise} size="sm" tone="muted" />
+              </p>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Green means the flat owes them. Red means they owe the flat.
-        </p>
       </section>
 
 
@@ -99,10 +98,14 @@ export default async function BalancesPage() {
           <p className="mb-2 text-xs text-muted-foreground">
             Nobody has fronted these yet, so they are not part of the balances above.
           </p>
-          <ul className="ruled rounded-lg border bg-card">
+          <ul className="ruled paper">
             {outstanding.map((row) => (
               <li key={row.memberId} className="flex items-baseline justify-between px-4 py-2.5">
-                <span className="text-sm">{memberName(context.members, row.memberId)}</span>
+                <span className="text-sm">
+            {row.memberId === context.me.id
+              ? "You"
+              : memberName(context.members, row.memberId)}
+          </span>
                 <Amount
                   paise={row.amountPaise}
                   tone={row.memberId === context.me.id ? "default" : "muted"}
@@ -116,7 +119,7 @@ export default async function BalancesPage() {
         <h2 className="mb-2 text-sm font-semibold">Settle up</h2>
 
         {settlement.transfers.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+          <p className="well border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
             {settlement.imbalancePaise === null
               ? "Everyone is square."
               : "Not available while the ledger is out of balance."}
@@ -126,7 +129,7 @@ export default async function BalancesPage() {
             {settlement.transfers.map((t) => (
               <li
                 key={`${t.from}-${t.to}`}
-                className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3"
+                className="paper flex items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm">
@@ -155,7 +158,7 @@ export default async function BalancesPage() {
       {payments.length > 0 ? (
         <section className="mt-8">
           <h2 className="mb-2 text-sm font-semibold">Recent payments</h2>
-          <ul className="ruled rounded-lg border bg-card">
+          <ul className="paper ruled overflow-hidden">
             {payments.map((p) => (
               <li key={p.id} className="flex items-baseline justify-between gap-3 px-4 py-2.5">
                 <span className="min-w-0 truncate text-sm">

@@ -25,7 +25,7 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
   );
 
   return (
-    <div className="px-4 pb-24 pt-5">
+    <div className="px-4 pb-dock pt-5">
       <Link
         href={`/month?m=${monthKey(date)}`}
         className="tap -ml-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-muted-foreground hover:text-foreground"
@@ -45,7 +45,7 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
       </div>
 
       {meals.length === 0 ? (
-        <p className="mt-8 rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className="mt-8 well border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
           Nothing logged for this day.
         </p>
       ) : (

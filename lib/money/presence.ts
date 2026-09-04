@@ -157,14 +157,24 @@ export function everyonePresentOn(
   date: ISODate,
   absences: readonly Absence[],
 ): PresenceMember[] {
-  const day: DateRange = { start: date, end: date };
-  return rosterOn(members, date).filter((m) => {
-    // Guests are present by definition for the days they are on the roster;
-    // `presentDays` deliberately returns 0 for them (they carry no bills).
-    if (!m.isResident) return countDaysWithin(
-      absences.filter((a) => a.memberId === m.id).map((a) => ({ start: a.start, end: a.end })),
-      day,
-    ) === 0;
-    return presentDays(m, day, absences) === 1;
-  });
+  // One rule for everybody: on the roster that day, and not away.
+  //
+  // `presentDays` cannot answer this on its own because it returns 0 for
+  // guests by design -- that zero means "carries no bill share", not "was not
+  // here", and reading it as the latter would drop every guest from "sabne".
+  return rosterOn(members, date).filter((m) => !isAwayOn(m.id, date, absences));
+}
+
+/** Is this member inside a logged absence on `date`? */
+export function isAwayOn(
+  memberId: string,
+  date: ISODate,
+  absences: readonly Absence[],
+): boolean {
+  return absences.some(
+    (a) =>
+      a.memberId === memberId &&
+      compareDates(date, a.start) >= 0 &&
+      compareDates(date, a.end) <= 0,
+  );
 }

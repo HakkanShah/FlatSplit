@@ -79,7 +79,7 @@ export function AddMenuItem({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-lg border bg-card p-4">
+    <form onSubmit={onSubmit} className="space-y-4 paper p-4">
       <div className="space-y-1.5">
         <Label htmlFor="item-name">Name</Label>
         <Input

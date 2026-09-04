@@ -25,7 +25,7 @@ export default async function SettingsPage({
   const guests = context.members.filter((m) => !m.isResident);
 
   return (
-    <div className="px-4 pb-24 pt-6">
+    <div className="px-4 pb-dock pt-6">
       <h1 className="text-2xl font-semibold tracking-tight">{context.householdName}</h1>
 
       {welcome ? (
@@ -42,7 +42,7 @@ export default async function SettingsPage({
 
       <section className="mt-8">
         <h2 className="mb-2 text-sm font-semibold">Who lives here</h2>
-        <ul className="ruled rounded-lg border bg-card">
+        <ul className="ruled paper">
           {residents.map((m) => (
             <li key={m.id} className="flex items-baseline justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
@@ -74,7 +74,7 @@ export default async function SettingsPage({
         </div>
 
         {guests.length > 0 ? (
-          <ul className="ruled mb-3 rounded-lg border bg-card">
+          <ul className="ruled mb-3 paper">
             {guests.map((m) => (
               <li key={m.id} className="flex items-baseline justify-between gap-3 px-4 py-3">
                 <p className="truncate text-sm">{m.displayName}</p>
@@ -98,7 +98,7 @@ export default async function SettingsPage({
         </p>
 
         {context.absences.length > 0 ? (
-          <ul className="ruled mb-3 rounded-lg border bg-card">
+          <ul className="ruled mb-3 paper">
             {context.absences
               .slice()
               .sort((a, b) => (a.start < b.start ? 1 : -1))
@@ -133,11 +133,11 @@ export default async function SettingsPage({
         </div>
 
         {menu.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+          <p className="well border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
             No items yet. Add roti, chana and the rest so meals price themselves.
           </p>
         ) : (
-          <ul className="ruled rounded-lg border bg-card">
+          <ul className="ruled paper">
             {menu.map((item) => {
               const price = resolvePriceOn(item, today);
               return (

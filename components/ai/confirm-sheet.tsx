@@ -109,7 +109,7 @@ export function ConfirmSheet({
           {draft.preview.lines && draft.preview.lines.length > 0 ? (
             <section className="mt-5">
               <h3 className="mb-2 text-xs font-medium text-muted-foreground">Items</h3>
-              <div className="ruled rounded-lg border bg-card">
+              <div className="ruled paper">
                 {draft.preview.lines.map((line, i) => (
                   <div key={`${line.description}-${i}`} className="px-3 py-2.5">
                     <div className="flex items-baseline justify-between gap-3">
@@ -147,7 +147,7 @@ export function ConfirmSheet({
               <h3 className="mb-2 text-xs font-medium text-muted-foreground">
                 What each person owes
               </h3>
-              <div className="ruled rounded-lg border bg-card px-3">
+              <div className="ruled paper px-3">
                 {draft.preview.memberTotals.map((total) => (
                   <div
                     key={total.memberId}
@@ -264,7 +264,7 @@ export function AnswerCard({
   readonly onDismiss: () => void;
 }) {
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <div className="paper p-4">
       <div className="flex gap-2">
         <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="min-w-0 flex-1">

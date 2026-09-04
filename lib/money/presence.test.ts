@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DateRange } from "@/lib/date/civil";
 import {
   everyonePresentOn,
+  isAwayOn,
   presentDayWeights,
   presentDays,
   residentWeights,
@@ -193,5 +194,45 @@ describe("who 'sabne' means", () => {
   it("agrees with wasPresentOn", () => {
     expect(wasPresentOn(jj, "2026-08-11", away)).toBe(false);
     expect(wasPresentOn(jj, "2026-08-13", away)).toBe(true);
+  });
+});
+
+describe("isAwayOn", () => {
+  const away: Absence[] = [
+    { memberId: "suman", start: "2026-08-10", end: "2026-08-12" },
+    { memberId: "jj", start: "2026-08-20", end: "2026-08-20" },
+  ];
+
+  it("is inclusive at both ends", () => {
+    expect(isAwayOn("suman", "2026-08-09", away)).toBe(false);
+    expect(isAwayOn("suman", "2026-08-10", away)).toBe(true);
+    expect(isAwayOn("suman", "2026-08-12", away)).toBe(true);
+    expect(isAwayOn("suman", "2026-08-13", away)).toBe(false);
+  });
+
+  it("handles a single-day absence", () => {
+    expect(isAwayOn("jj", "2026-08-20", away)).toBe(true);
+    expect(isAwayOn("jj", "2026-08-21", away)).toBe(false);
+  });
+
+  it("does not confuse one member's absence for another's", () => {
+    expect(isAwayOn("hakkan", "2026-08-11", away)).toBe(false);
+  });
+
+  it("agrees with everyonePresentOn for residents and guests alike", () => {
+    // The reason this helper exists: everyonePresentOn cannot ask presentDays,
+    // because presentDays returns 0 for guests to keep them off bills -- which
+    // would have read as "not here" and dropped every guest from "sabne".
+    const visiting = guest("friend", "2026-08-05", "2026-08-25");
+    const guestAway: Absence[] = [
+      { memberId: "friend", start: "2026-08-11", end: "2026-08-11" },
+    ];
+
+    expect(
+      everyonePresentOn([...flat, visiting], "2026-08-10", guestAway).map((m) => m.id),
+    ).toContain("friend");
+    expect(
+      everyonePresentOn([...flat, visiting], "2026-08-11", guestAway).map((m) => m.id),
+    ).not.toContain("friend");
   });
 });

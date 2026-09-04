@@ -64,7 +64,7 @@ export default async function MonthPage({
   const nextMonth = monthKey(addDays(monthEnd, 1));
 
   return (
-    <div className="px-4 pb-24 pt-6">
+    <div className="px-4 pb-dock pt-6">
       <div className="flex items-center justify-between gap-2">
         <Button
           variant="ghost"

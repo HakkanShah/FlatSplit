@@ -79,7 +79,9 @@ export async function previewBillSplit(
   if (weights.length === 0) {
     return {
       ok: false,
-      error: "Nobody was here during that period, so there is nobody to split this between.",
+      error:
+        "Nobody was here for any of that period, so a by-days split has nothing to " +
+        "divide. Switch to an equal split if the flat still owes this.",
     };
   }
 

@@ -63,7 +63,7 @@ export type InputBarProps = {
 
 export function InputBar({
   action,
-  placeholder = "13 roti, 4 Suman 4 JJ 5 mujhe…",
+  placeholder = "13 roti, 4 Suman 4 JJ…",
   busyLabel = "Working on it",
 }: InputBarProps) {
   const [value, setValue] = useState("");
@@ -147,10 +147,10 @@ export function InputBar({
   }
 
   return (
-    <div className="sticky bottom-2 z-30 px-4">
+    <div className="px-3 pb-2">
       <div
         className={cn(
-          "lift-input flex items-end gap-2 rounded-xl bg-card p-2 transition-shadow",
+          "tray flex items-end gap-1.5 rounded-2xl p-1.5 transition-shadow",
           listening && "ring-2 ring-primary",
         )}
       >
@@ -173,7 +173,7 @@ export function InputBar({
             }
           }}
           placeholder={listening ? "Listening…" : placeholder}
-          className="max-h-[140px] min-h-[2.75rem] flex-1 resize-none bg-transparent px-2 py-2.5 text-base leading-snug outline-none placeholder:text-muted-foreground disabled:opacity-60"
+          className="max-h-[140px] min-h-[2.75rem] flex-1 resize-none bg-transparent px-2.5 py-2.5 text-base leading-snug outline-none placeholder:text-muted-foreground/80 disabled:opacity-60"
         />
 
         {speechSupported ? (
@@ -184,10 +184,8 @@ export function InputBar({
             aria-pressed={listening}
             aria-label={listening ? "Stop listening" : "Speak instead of typing"}
             className={cn(
-              "tap flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors",
-              listening
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              "tap flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
+              listening ? "enamel" : "key text-muted-foreground",
             )}
           >
             {listening ? (
@@ -203,7 +201,7 @@ export function InputBar({
           onClick={() => void submit()}
           disabled={busy || value.trim() === ""}
           aria-label={busy ? busyLabel : "Log this"}
-          className="tap flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity disabled:opacity-35"
+          className="enamel tap flex size-11 shrink-0 items-center justify-center rounded-xl disabled:opacity-40"
         >
           {busy ? (
             <Loader2 className="size-5 animate-spin" aria-hidden="true" />

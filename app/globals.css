@@ -2,38 +2,48 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/*
- * Dark mode follows the system setting.
+/**
+ * Dark keys off the OS preference, not a `.dark` class.
  *
- * The default shadcn variant keys off a `.dark` class, which only works with a
- * theme provider adding it -- and with no theme switcher in v1, that class was
- * never applied and the entire dark palette below was dead code. Keying the
- * variant off the media query instead means the `dark:` utilities in the
- * shadcn components and the token block share one source of truth, with no JS
- * and no flash of the wrong theme on first paint.
+ * There is no theme switcher in v1, and shadcn's default variant targets a
+ * class only a theme provider applies -- which made the entire dark palette
+ * dead code once already. The variant and the token block below share this one
+ * source of truth: no JS, and no flash of the wrong theme on first paint.
  */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
 /* ---------------------------------------------------------------------------
-   FlatSplit design tokens.
+   FlatSplit design tokens -- bright skeuomorphic.
 
-   Direction: a shared paper ledger, not a fintech dashboard. Cool paper (never
-   cream), an engineered sans + mono superfamily (IBM Plex), hairline rules
-   instead of stacked drop shadows, and exactly one loud element -- the daily
-   input bar. Numbers are the content: every rupee amount renders in tabular
-   mono so a column of them can be scanned and compared without reading each
-   digit. See docs/design.md for the rules components must follow.
+   The idea: real objects on a bright desk. A receipt from Paripati is a
+   different physical thing from a bill envelope, which is different again from
+   a button you can press. So the materials are *differentiated* -- paper,
+   card, enamel, glass, ink -- rather than one rounded-card-with-soft-shadow
+   applied to everything. That sameness is the failure mode of skeuomorphism,
+   and it is what makes an interface read as generic.
+
+   Depth is built from four stacked effects, not a single drop shadow:
+     1. a top inner highlight  (light hitting the top bevel)
+     2. a bottom inner shade   (the underside of the bevel)
+     3. a tight contact shadow (where the object meets the surface)
+     4. a soft ambient shadow  (the room)
+
+   Pressing something removes 1 and 3 and adds an inset -- so it genuinely
+   looks pushed in, and the interface feels like it has moving parts.
+
+   Numbers stay in tabular mono. Money is the content of this app, and a
+   column of rupee amounts has to be scannable whatever the surface looks like.
 --------------------------------------------------------------------------- */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-plex-sans), var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ui), var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
-  --font-heading: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
 
-  /* Domain colours: money has a direction, and it is never decorative. */
+  /* Money has a direction, and it is never decorative. */
   --color-credit: var(--credit);
   --color-credit-soft: var(--credit-soft);
   --color-debit: var(--debit);
@@ -73,67 +83,94 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* Tight radii. A ledger has corners, not pills. */
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
+  /* Physical objects have generous, consistent corners. */
+  --radius-sm: calc(var(--radius) * 0.55);
+  --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.5);
-  --radius-2xl: calc(var(--radius) * 2);
-  --radius-3xl: calc(var(--radius) * 2.5);
-  --radius-4xl: calc(var(--radius) * 3);
+  --radius-xl: calc(var(--radius) * 1.35);
+  --radius-2xl: calc(var(--radius) * 1.7);
+  --radius-3xl: calc(var(--radius) * 2.1);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
-  /* Cool paper. Deliberately not cream -- this is ruled office stock. */
-  --background: oklch(0.984 0.003 250);
-  --foreground: oklch(0.22 0.024 264);
+  color-scheme: light;
 
-  --card: oklch(1 0 0);
+  /* A bright desk. Warm enough to feel lit, cool enough to stay a ledger. */
+  --background: oklch(0.958 0.014 248);
+  --desk-top: oklch(0.978 0.012 250);
+  --desk-bottom: oklch(0.936 0.020 246);
+  --foreground: oklch(0.26 0.035 262);
+
+  /* Paper. The thing entries are written on. */
+  --card: oklch(0.997 0.002 250);
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
+  --popover: oklch(0.998 0.002 250);
   --popover-foreground: var(--foreground);
 
-  /* Ink blue. The single loud colour, spent on the input bar and one CTA. */
-  --primary: oklch(0.505 0.176 263);
-  --primary-foreground: oklch(0.985 0.004 250);
+  /* Enamel blue. Bright, saturated, and used for anything you can press. */
+  --primary: oklch(0.585 0.205 259);
+  --primary-lit: oklch(0.665 0.190 259);
+  --primary-deep: oklch(0.485 0.190 262);
+  --primary-foreground: oklch(0.995 0.005 250);
 
-  --secondary: oklch(0.955 0.005 256);
-  --secondary-foreground: oklch(0.28 0.026 264);
-  --muted: oklch(0.958 0.004 256);
-  --muted-foreground: oklch(0.505 0.019 262);
-  --accent: oklch(0.938 0.018 260);
-  --accent-foreground: oklch(0.28 0.05 263);
+  --secondary: oklch(0.945 0.018 250);
+  --secondary-foreground: oklch(0.32 0.045 260);
+  --muted: oklch(0.948 0.012 250);
+  --muted-foreground: oklch(0.505 0.032 258);
+  --accent: oklch(0.925 0.045 254);
+  --accent-foreground: oklch(0.34 0.105 262);
 
-  --destructive: oklch(0.545 0.196 26);
+  --destructive: oklch(0.595 0.215 26);
 
-  /* Hairlines carry the structure that shadows would elsewhere. */
-  --rule: oklch(0.905 0.006 258);
-  --rule-strong: oklch(0.815 0.010 258);
+  --rule: oklch(0.892 0.014 252);
+  --rule-strong: oklch(0.815 0.022 252);
   --border: var(--rule);
-  --input: oklch(0.878 0.008 258);
-  --ring: oklch(0.505 0.176 263);
+  --input: oklch(0.882 0.016 252);
+  --ring: oklch(0.585 0.205 259);
 
-  /* Money direction. Never used decoratively. */
-  --credit: oklch(0.475 0.108 158);
-  --credit-soft: oklch(0.945 0.032 158);
-  --debit: oklch(0.525 0.172 27);
-  --debit-soft: oklch(0.958 0.026 30);
-  --warn: oklch(0.545 0.115 75);
-  --warn-soft: oklch(0.960 0.045 85);
+  /* Brighter, more saturated money colours than a typical ledger, so the
+     direction of an amount reads instantly on a phone in daylight. */
+  --credit: oklch(0.545 0.155 152);
+  --credit-lit: oklch(0.655 0.160 152);
+  --credit-soft: oklch(0.945 0.058 152);
+  --debit: oklch(0.585 0.205 25);
+  --debit-lit: oklch(0.665 0.195 28);
+  --debit-soft: oklch(0.955 0.045 28);
+  --warn: oklch(0.605 0.150 68);
+  --warn-lit: oklch(0.775 0.155 78);
+  --warn-soft: oklch(0.958 0.072 82);
 
-  --chart-1: oklch(0.505 0.176 263);
-  --chart-2: oklch(0.475 0.108 158);
-  --chart-3: oklch(0.545 0.115 75);
-  --chart-4: oklch(0.525 0.172 27);
-  --chart-5: oklch(0.505 0.019 262);
+  --chart-1: oklch(0.585 0.205 259);
+  --chart-2: oklch(0.545 0.155 152);
+  --chart-3: oklch(0.685 0.155 72);
+  --chart-4: oklch(0.585 0.205 25);
+  --chart-5: oklch(0.575 0.130 305);
 
-  --radius: 0.5rem;
+  --radius: 0.875rem;
 
-  --sidebar: oklch(0.972 0.004 256);
+  /* --- the bottom dock ---------------------------------------------------
+     The nav, and anything that floats above it, are laid out from these two
+     numbers rather than from hardcoded offsets. Nine pages previously guessed
+     `pb-24` and two fixed action bars guessed `bottom-16`; when the nav height
+     changed they all silently overlapped it. */
+  --nav-h: 4.25rem;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --dock: calc(var(--nav-h) + var(--safe-b));
+  --bar-h: 4rem;
+
+  /* --- the four layers of depth ------------------------------------------ */
+  --bevel-light: rgb(255 255 255 / 0.9);
+  --bevel-dark: oklch(0.26 0.035 262 / 0.07);
+  --contact: oklch(0.26 0.035 262 / 0.10);
+  --ambient: oklch(0.26 0.035 262 / 0.13);
+  --texture-opacity: 0.035;
+
+  --sidebar: oklch(0.972 0.012 250);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.938 0.018 260);
+  --sidebar-accent: oklch(0.925 0.045 254);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--rule);
   --sidebar-ring: var(--ring);
@@ -141,55 +178,71 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Night desk: deep blue-black, not neutral grey. */
-    --background: oklch(0.183 0.017 264);
-    --foreground: oklch(0.945 0.006 256);
+    color-scheme: dark;
 
-    --card: oklch(0.223 0.019 264);
+    /* The same desk at night. Materials keep their logic: highlights get
+     subtler, shadows get deeper, colours stay bright so money still reads. */
+    --background: oklch(0.215 0.028 264);
+    --desk-top: oklch(0.245 0.030 264);
+    --desk-bottom: oklch(0.192 0.026 264);
+    --foreground: oklch(0.955 0.010 250);
+
+    --card: oklch(0.285 0.030 264);
     --card-foreground: var(--foreground);
-    --popover: oklch(0.238 0.020 264);
+    --popover: oklch(0.302 0.032 264);
     --popover-foreground: var(--foreground);
 
-    --primary: oklch(0.685 0.148 262);
-    --primary-foreground: oklch(0.175 0.030 264);
+    --primary: oklch(0.665 0.190 260);
+    --primary-lit: oklch(0.735 0.170 260);
+    --primary-deep: oklch(0.545 0.195 262);
+    --primary-foreground: oklch(0.165 0.040 264);
 
-    --secondary: oklch(0.268 0.021 264);
+    --secondary: oklch(0.345 0.032 264);
     --secondary-foreground: var(--foreground);
-    --muted: oklch(0.262 0.019 264);
-    --muted-foreground: oklch(0.712 0.017 260);
-    --accent: oklch(0.312 0.038 263);
-    --accent-foreground: oklch(0.925 0.020 260);
+    --muted: oklch(0.328 0.028 264);
+    --muted-foreground: oklch(0.745 0.024 258);
+    --accent: oklch(0.392 0.058 262);
+    --accent-foreground: oklch(0.945 0.030 258);
 
-    --destructive: oklch(0.665 0.176 26);
+    --destructive: oklch(0.685 0.195 26);
 
-    --rule: oklch(0.335 0.017 262);
-    --rule-strong: oklch(0.435 0.020 262);
+    --rule: oklch(0.392 0.028 262);
+    --rule-strong: oklch(0.492 0.032 262);
     --border: var(--rule);
-    --input: oklch(0.372 0.019 262);
-    --ring: oklch(0.685 0.148 262);
+    --input: oklch(0.432 0.030 262);
+    --ring: oklch(0.665 0.190 260);
 
-    --credit: oklch(0.735 0.135 160);
-    --credit-soft: oklch(0.298 0.052 160);
-    --debit: oklch(0.715 0.152 30);
-    --debit-soft: oklch(0.305 0.062 30);
-    --warn: oklch(0.775 0.115 82);
-    --warn-soft: oklch(0.312 0.048 82);
+    --credit: oklch(0.775 0.165 155);
+    --credit-lit: oklch(0.835 0.150 155);
+    --credit-soft: oklch(0.345 0.070 155);
+    --debit: oklch(0.735 0.175 28);
+    --debit-lit: oklch(0.795 0.155 30);
+    --debit-soft: oklch(0.352 0.082 28);
+    --warn: oklch(0.815 0.150 80);
+    --warn-lit: oklch(0.865 0.140 82);
+    --warn-soft: oklch(0.355 0.070 80);
 
-    --chart-1: oklch(0.685 0.148 262);
-    --chart-2: oklch(0.735 0.135 160);
-    --chart-3: oklch(0.775 0.115 82);
-    --chart-4: oklch(0.715 0.152 30);
-    --chart-5: oklch(0.712 0.017 260);
+    --chart-1: oklch(0.665 0.190 260);
+    --chart-2: oklch(0.775 0.165 155);
+    --chart-3: oklch(0.815 0.150 80);
+    --chart-4: oklch(0.735 0.175 28);
+    --chart-5: oklch(0.715 0.135 305);
 
-    --sidebar: oklch(0.208 0.018 264);
+    --bevel-light: rgb(255 255 255 / 0.10);
+    --bevel-dark: rgb(0 0 0 / 0.30);
+    --contact: rgb(0 0 0 / 0.36);
+    --ambient: rgb(0 0 0 / 0.42);
+    --texture-opacity: 0.05;
+
+    --sidebar: oklch(0.245 0.030 264);
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: oklch(0.312 0.038 263);
+    --sidebar-accent: oklch(0.392 0.058 262);
     --sidebar-accent-foreground: var(--accent-foreground);
     --sidebar-border: var(--rule);
     --sidebar-ring: var(--ring);
-  }
+}
 }
 
 @layer base {
@@ -199,24 +252,42 @@
 
   html {
     @apply font-sans;
-    /* Never re-scale the layout when the keyboard or mic sheet opens on iOS. */
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-background text-foreground;
-    /* Home-screen PWA: keep content clear of the notch. */
+    color: var(--foreground);
+    /* The desk: a lit surface, brighter at the top as if from a window. */
+    background-color: var(--background);
+    background-image: linear-gradient(180deg, var(--desk-top) 0%, var(--desk-bottom) 100%);
+    background-attachment: fixed;
     padding-top: env(safe-area-inset-top);
   }
 
-  /* One focus treatment everywhere, always visible, never removed. */
+  /* Paper grain over the whole desk. Fixed and non-interactive, so it never
+     scrolls with content or eats a tap. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--texture-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Content sits above the grain. */
+  body > * {
+    position: relative;
+    z-index: 1;
+  }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
 
-  /* Inputs at >=16px so mobile Safari does not zoom the viewport on focus. */
   input,
   textarea,
   select {
@@ -225,11 +296,7 @@
 }
 
 @layer utilities {
-  /* --- Numerals -----------------------------------------------------------
-     Every rupee amount uses .num. Tabular + slashed zero means a column of
-     amounts aligns digit-for-digit and 0 never reads as O. Amounts are always
-     right-aligned in a vertical list so the paise line up.
-  ------------------------------------------------------------------------ */
+  /* --- Numerals ----------------------------------------------------------- */
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums slashed-zero;
@@ -237,14 +304,13 @@
     letter-spacing: -0.01em;
   }
 
-  /* The one number on a screen that is allowed to be big. */
   .num-display {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums slashed-zero;
     font-feature-settings: "tnum" 1, "zero" 1;
-    font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.875rem, 1.2rem + 3vw, 2.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
     font-weight: 600;
   }
 
@@ -255,27 +321,273 @@
     color: var(--debit);
   }
 
-  /* Structure by hairline, not by shadow. The default container is a ruled
-     row; only genuinely floating surfaces get elevation. */
-  .ruled > * + * {
-    border-top: 1px solid var(--rule);
-  }
+  /* --- Materials ---------------------------------------------------------- */
 
-  /* The single elevated element in the app: the daily input bar. */
-  .lift-input {
+  /**
+   * Paper. The default container: a sheet lying on the desk.
+   * Light bevel on top, contact shadow beneath, soft ambient behind.
+   */
+  .paper {
+    background-color: var(--card);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--card) 96%, white) 0%,
+      var(--card) 42%
+    );
+    border: 1px solid color-mix(in oklab, var(--rule) 85%, transparent);
+    border-radius: var(--radius-lg);
     box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent),
-      0 1px 2px oklch(0.22 0.024 264 / 0.06),
-      0 8px 24px -6px oklch(0.22 0.024 264 / 0.18);
+      inset 0 1px 0 var(--bevel-light),
+      inset 0 -1px 0 var(--bevel-dark),
+      0 1px 2px var(--contact),
+      0 6px 16px -6px var(--ambient);
   }
 
-  /* Comfortable one-handed hit target. WCAG 2.5.8 floors at 24px; phones and
-     thumbs want more. Applied to every interactive row in a list. */
+  /**
+   * A receipt. Used for a vendor order, so an order from Paripati reads as a
+   * different physical object from a bill or a settings row. The zig-zag foot
+   * is a real torn edge, drawn with a conic gradient mask rather than an image.
+   */
+  .receipt {
+    position: relative;
+    background-color: var(--card);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--card) 94%, white) 0%,
+      var(--card) 38%
+    );
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow:
+      inset 0 1px 0 var(--bevel-light),
+      0 1px 2px var(--contact),
+      0 8px 20px -8px var(--ambient);
+  }
+
+  /**
+   * The torn foot of the slip.
+   *
+   * Painted with a repeating radial-gradient rather than a conic mask: masks
+   * on a pseudo-element with `background: inherit` silently rendered nothing
+   * at all here, and a decorative edge that fails invisibly is worse than a
+   * simpler one that works. Each cell hangs a half-disc of paper below the
+   * card, giving the scalloped edge of a ticket stub.
+   */
+  .receipt::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    height: 7px;
+    background-image: radial-gradient(
+      circle at 6px 0,
+      var(--card) 5.5px,
+      transparent 6px
+    );
+    background-size: 12px 7px;
+    background-repeat: repeat-x;
+    filter: drop-shadow(0 1px 0.5px var(--contact));
+  }
+
+  /**
+   * A well: something recessed into the surface. Inputs and read-only value
+   * fields. The opposite lighting of .paper -- shade on top, light below.
+   */
+  .well {
+    background-color: color-mix(in oklab, var(--muted) 88%, var(--background));
+    border: 1px solid color-mix(in oklab, var(--input) 90%, transparent);
+    border-radius: var(--radius-md);
+    box-shadow:
+      inset 0 2px 4px var(--bevel-dark),
+      inset 0 -1px 0 var(--bevel-light);
+  }
+
+  /**
+   * Enamel: a pressable object. Gradient body, lit top edge, deep bottom edge,
+   * and a contact shadow it loses when pressed.
+   */
+  .enamel {
+    background-image: linear-gradient(180deg, var(--primary-lit) 0%, var(--primary) 55%, var(--primary-deep) 100%);
+    color: var(--primary-foreground);
+    border: 1px solid color-mix(in oklab, var(--primary-deep) 70%, transparent);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.42),
+      inset 0 -2px 0 color-mix(in oklab, var(--primary-deep) 60%, transparent),
+      0 2px 3px var(--contact),
+      0 8px 18px -8px color-mix(in oklab, var(--primary) 55%, transparent);
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease,
+      filter 120ms ease;
+  }
+
+  .enamel:active:not(:disabled) {
+    transform: translateY(2px);
+    filter: saturate(1.05) brightness(0.97);
+    box-shadow:
+      inset 0 2px 5px color-mix(in oklab, var(--primary-deep) 75%, transparent),
+      inset 0 -1px 0 rgb(255 255 255 / 0.18),
+      0 0 0 var(--contact);
+  }
+
+  /** The same mechanics in the neutral material, for secondary actions. */
+  .key {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--card) 92%, white) 0%,
+      var(--card) 60%,
+      color-mix(in oklab, var(--card) 92%, var(--rule)) 100%
+    );
+    color: var(--foreground);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 1px 0 var(--bevel-light),
+      inset 0 -2px 0 var(--bevel-dark),
+      0 1px 2px var(--contact),
+      0 5px 12px -6px var(--ambient);
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .key:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 2px 5px var(--bevel-dark),
+      inset 0 -1px 0 var(--bevel-light);
+  }
+
+  /** A small raised token -- the per-person chips on a meal. */
+  .pip {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--muted) 60%, white) 0%,
+      var(--muted) 100%
+    );
+    border: 1px solid color-mix(in oklab, var(--rule) 80%, transparent);
+    border-radius: 999px;
+    box-shadow:
+      inset 0 1px 0 var(--bevel-light),
+      0 1px 1.5px var(--contact);
+  }
+
+  /** The signed-in user's own chip: same object, tinted. */
+  .pip-mine {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--accent) 68%, white) 0%,
+      var(--accent) 100%
+    );
+    border-color: color-mix(in oklab, var(--primary) 32%, transparent);
+    color: var(--accent-foreground);
+  }
+
+  /**
+   * A tray: the solid raised bars that float over content (the nav, the input
+   * bar). Deliberately not translucent -- frosted glass is a flat-design
+   * idiom, it fails open to unreadable wherever backdrop-filter is
+   * unsupported or disabled, and a bar you can read the ledger straight
+   * through is worse than one you cannot see behind.
+   */
+  .tray {
+    background-color: var(--card);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--card) 93%, white) 0%,
+      var(--card) 70%
+    );
+    border: 1px solid color-mix(in oklab, var(--rule) 88%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--bevel-light),
+      0 -1px 2px var(--contact),
+      0 -14px 30px -16px var(--ambient);
+  }
+
+  /** Hairline divider between rows inside one object. */
+  .ruled > * + * {
+    border-top: 1px solid color-mix(in oklab, var(--rule) 70%, transparent);
+  }
+
+  /** A tinted status panel: warnings, errors, callouts. */
+  .panel-warn {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--warn-soft) 80%, white) 0%,
+      var(--warn-soft) 100%
+    );
+    border: 1px solid color-mix(in oklab, var(--warn) 32%, transparent);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 1px 0 var(--bevel-light),
+      0 1px 2px var(--contact);
+  }
+
+  .panel-debit {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--debit-soft) 80%, white) 0%,
+      var(--debit-soft) 100%
+    );
+    border: 1px solid color-mix(in oklab, var(--debit) 30%, transparent);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 1px 0 var(--bevel-light),
+      0 1px 2px var(--contact);
+  }
+
+  .panel-credit {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--credit-soft) 80%, white) 0%,
+      var(--credit-soft) 100%
+    );
+    border: 1px solid color-mix(in oklab, var(--credit) 30%, transparent);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 1px 0 var(--bevel-light),
+      0 1px 2px var(--contact);
+  }
+
   .tap {
     min-height: 44px;
   }
+
+  /* --- Bottom dock layout -------------------------------------------------
+     One source of truth for how far content must clear the floating bars.
+  ---------------------------------------------------------------------- */
+
+  /** Scrollable content on a page whose only floating bar is the nav. */
+  .pb-dock {
+    padding-bottom: calc(var(--dock) + 1.25rem);
+  }
+
+  /** Content on a page that also carries an input bar or an action bar. */
+  .pb-dock-bar {
+    padding-bottom: calc(var(--dock) + var(--bar-h) + 1.25rem);
+  }
+
+  /** A bar pinned directly above the nav, full-bleed but content-constrained. */
+  .above-dock {
+    position: fixed;
+    inset-inline: 0;
+    bottom: var(--dock);
+    z-index: 30;
+  }
+
+  /** The nav itself. */
+  .dock {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    padding-bottom: var(--safe-b);
+  }
 }
 
+/* Reduced motion: keep the depth, drop the movement. A pressed button still
+   changes its lighting, it just does not travel. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -284,5 +596,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .enamel:active:not(:disabled),
+  .key:active:not(:disabled) {
+    transform: none;
   }
 }

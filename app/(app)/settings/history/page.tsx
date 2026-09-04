@@ -40,7 +40,7 @@ export default async function HistoryPage() {
     context.members.find((m) => m.profileId === profileId)?.displayName ?? "Someone";
 
   return (
-    <div className="px-4 pb-24 pt-5">
+    <div className="px-4 pb-dock pt-5">
       <Link
         href="/settings"
         className="tap -ml-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-muted-foreground hover:text-foreground"
@@ -55,11 +55,11 @@ export default async function HistoryPage() {
       </p>
 
       {(data ?? []).length === 0 ? (
-        <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className="well border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
           Nothing has happened yet.
         </p>
       ) : (
-        <ul className="ruled rounded-lg border bg-card">
+        <ul className="ruled paper">
           {(data ?? []).map((entry) => {
             const when = new Date(entry.created_at);
 

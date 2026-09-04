@@ -277,7 +277,26 @@ export function statementToCsv(statement: Statement): string {
 }
 
 function csvCell(value: string): string {
-  return `"${value.replace(/"/g, '""')}"`;
+  return `"${sanitiseForSpreadsheet(value).replace(/"/g, '""')}"`;
+}
+
+/** Characters that make a spreadsheet treat a cell as a formula. */
+const RISKY_LEADING_CHARS = new Set(["=", "+", "-", "@", "\t", "\r", "\n"]);
+
+/**
+ * Defuse spreadsheet formula injection.
+ *
+ * Member names, bill labels and notes are typed by users and end up in a file
+ * people open in Excel or Sheets. A cell beginning `=`, `+`, `-`, `@` or a
+ * control character is parsed as a formula there -- `=HYPERLINK(...)` in a
+ * flatmate's display name would run on whoever opens the month statement.
+ * Quoting alone does not stop it, because several importers strip the quotes
+ * before evaluating. Prefixing with an apostrophe forces the cell to text; it
+ * is the standard mitigation and spreadsheets hide the character.
+ */
+export function sanitiseForSpreadsheet(value: string): string {
+  const first = value[0];
+  return first !== undefined && RISKY_LEADING_CHARS.has(first) ? `'${value}` : value;
 }
 
 /** Plain decimal rupees, no symbol -- so spreadsheets parse it as a number. */

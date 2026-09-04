@@ -22,7 +22,7 @@ export default async function MenuPage() {
   const menu = await getMenuWithPrices(context.householdId);
 
   return (
-    <div className="px-4 pb-24 pt-5">
+    <div className="px-4 pb-dock pt-5">
       <Link
         href="/settings"
         className="tap -ml-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-muted-foreground hover:text-foreground"
@@ -41,7 +41,7 @@ export default async function MenuPage() {
           const price = resolvePriceOn(item, today);
 
           return (
-            <div key={item.id} className="rounded-lg border bg-card">
+            <div key={item.id} className="paper">
               <div className="flex items-baseline justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-sm font-semibold">{item.name}</h2>

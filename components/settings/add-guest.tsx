@@ -65,7 +65,7 @@ export function AddGuest({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3 rounded-lg border bg-card p-4">
+    <form onSubmit={onSubmit} className="space-y-3 paper p-4">
       <div className="space-y-1.5">
         <Label htmlFor="guest-name">Name</Label>
         <Input

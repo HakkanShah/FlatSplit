@@ -25,7 +25,7 @@ export default async function ChatPage() {
     : (await loadMessages(context.householdId)).slice().reverse();
 
   return (
-    <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
+    <div className="flex min-h-dvh flex-col pb-dock-bar">
       <header className="px-4 pb-3 pt-6">
         <h1 className="text-2xl font-semibold tracking-tight">Assistant</h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -35,7 +35,7 @@ export default async function ChatPage() {
 
       <div className="flex-1 space-y-3 px-4 pb-4">
         {messages.length === 0 ? (
-          <div className="rounded-lg border border-dashed px-4 py-8 text-center">
+          <div className="well border-dashed px-4 py-8 text-center">
             <p className="text-sm text-muted-foreground">Nothing yet. Try one of these:</p>
             <ul className="mt-3 space-y-1.5 text-sm">
               {[

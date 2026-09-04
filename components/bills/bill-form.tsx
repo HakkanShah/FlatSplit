@@ -145,7 +145,7 @@ export function BillForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-6 pb-28">
-      <section className="space-y-4 rounded-lg border bg-card p-4">
+      <section className="space-y-4 paper p-4">
         <fieldset>
           <legend className="mb-2 text-sm font-medium">What is it</legend>
           <div className="flex flex-wrap gap-2">
@@ -236,7 +236,7 @@ export function BillForm({
         </div>
       </section>
 
-      <section className="space-y-3 rounded-lg border bg-card p-4">
+      <section className="space-y-3 paper p-4">
         <fieldset>
           <legend className="mb-2 text-sm font-medium">Split it</legend>
           <div className="grid gap-2">
@@ -325,7 +325,7 @@ export function BillForm({
       ) : null}
 
       <div
-        className="fixed inset-x-0 bottom-16 z-30 border-t bg-background/95 px-4 py-3 backdrop-blur"
+        className="above-dock tray border-x-0 border-b-0 px-4 py-3"
         style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
       >
         <div className="mx-auto max-w-lg">

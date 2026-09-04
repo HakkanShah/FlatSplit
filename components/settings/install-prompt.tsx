@@ -67,7 +67,7 @@ export function InstallPrompt() {
 
   if (ios) {
     return (
-      <div className="rounded-lg border bg-card p-4">
+      <div className="paper p-4">
         <h3 className="text-sm font-medium">Add FlatSplit to your home screen</h3>
         <ol className="mt-2 space-y-1.5 text-sm text-muted-foreground">
           <li className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export function InstallPrompt() {
   if (!deferred) return null;
 
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <div className="paper p-4">
       <h3 className="text-sm font-medium">Add FlatSplit to your home screen</h3>
       <p className="mt-1 text-sm text-muted-foreground">
         Opens like an app, and is quicker to reach at dinner time.
