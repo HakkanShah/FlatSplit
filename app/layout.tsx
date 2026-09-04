@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, IBM_Plex_Mono, IBM_Plex_Sans_Devanagari } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { PALETTE_BOOT_SCRIPT } from "@/components/shell/palette-switcher";
+import { isDemoMode } from "@/lib/demo/mode";
 import "./globals.css";
 
 /**
@@ -74,6 +76,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${ui.variable} ${plexMono.variable} ${plexDevanagari.variable} h-full antialiased`}
     >
+      <head>
+        {/*
+          Applies the chosen demo palette before first paint. Without it every
+          navigation flashes the default colour before hydration corrects it.
+          Demo-only, and a no-op when nothing is stored.
+        */}
+        {isDemoMode() ? (
+          <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT_SCRIPT }} />
+        ) : null}
+      </head>
       <body className="flex min-h-full flex-col">
         {children}
         <Toaster position="top-center" />

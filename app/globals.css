@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Alternate identity palettes, selected by data-palette on <html>. */
+@import "./palettes.css";
 
 /**
  * Dark keys off the OS preference, not a `.dark` class.
@@ -96,11 +98,11 @@
 :root {
   color-scheme: light;
 
-  /* A bright desk. Warm enough to feel lit, cool enough to stay a ledger. */
-  --background: oklch(0.958 0.014 248);
-  --desk-top: oklch(0.978 0.012 250);
-  --desk-bottom: oklch(0.936 0.020 246);
-  --foreground: oklch(0.26 0.035 262);
+  /* A bright desk, warmed very slightly toward the identity hue. */
+  --background: oklch(0.960 0.011 330);
+  --desk-top: oklch(0.980 0.009 330);
+  --desk-bottom: oklch(0.940 0.017 328);
+  --foreground: oklch(0.26 0.030 320);
 
   /* Paper. The thing entries are written on. */
   --card: oklch(0.997 0.002 250);
@@ -108,26 +110,28 @@
   --popover: oklch(0.998 0.002 250);
   --popover-foreground: var(--foreground);
 
-  /* Enamel blue. Bright, saturated, and used for anything you can press. */
-  --primary: oklch(0.585 0.205 259);
-  --primary-lit: oklch(0.665 0.190 259);
-  --primary-deep: oklch(0.485 0.190 262);
-  --primary-foreground: oklch(0.995 0.005 250);
+  /* Enamel plum. Bright, saturated, and used for anything you can press.
+     Sits far from every reserved money hue (credit 152, debit 25, warn 68),
+     so a coloured button can never be mistaken for a coloured amount. */
+  --primary: oklch(0.545 0.195 318);
+  --primary-lit: oklch(0.625 0.180 318);
+  --primary-deep: oklch(0.445 0.180 320);
+  --primary-foreground: oklch(0.995 0.004 320);
 
-  --secondary: oklch(0.945 0.018 250);
-  --secondary-foreground: oklch(0.32 0.045 260);
-  --muted: oklch(0.948 0.012 250);
-  --muted-foreground: oklch(0.505 0.032 258);
-  --accent: oklch(0.925 0.045 254);
-  --accent-foreground: oklch(0.34 0.105 262);
+  --secondary: oklch(0.946 0.014 328);
+  --secondary-foreground: oklch(0.32 0.040 320);
+  --muted: oklch(0.949 0.010 328);
+  --muted-foreground: oklch(0.505 0.028 320);
+  --accent: oklch(0.926 0.044 320);
+  --accent-foreground: oklch(0.34 0.100 320);
 
   --destructive: oklch(0.595 0.215 26);
 
-  --rule: oklch(0.892 0.014 252);
-  --rule-strong: oklch(0.815 0.022 252);
+  --rule: oklch(0.893 0.012 328);
+  --rule-strong: oklch(0.816 0.020 328);
   --border: var(--rule);
-  --input: oklch(0.882 0.016 252);
-  --ring: oklch(0.585 0.205 259);
+  --input: oklch(0.883 0.014 328);
+  --ring: oklch(0.545 0.195 318);
 
   /* Brighter, more saturated money colours than a typical ledger, so the
      direction of an amount reads instantly on a phone in daylight. */
@@ -141,11 +145,11 @@
   --warn-lit: oklch(0.775 0.155 78);
   --warn-soft: oklch(0.958 0.072 82);
 
-  --chart-1: oklch(0.585 0.205 259);
+  --chart-1: oklch(0.545 0.195 318);
   --chart-2: oklch(0.545 0.155 152);
   --chart-3: oklch(0.685 0.155 72);
   --chart-4: oklch(0.585 0.205 25);
-  --chart-5: oklch(0.575 0.130 305);
+  --chart-5: oklch(0.575 0.120 232);
 
   --radius: 0.875rem;
 
@@ -161,16 +165,16 @@
 
   /* --- the four layers of depth ------------------------------------------ */
   --bevel-light: rgb(255 255 255 / 0.9);
-  --bevel-dark: oklch(0.26 0.035 262 / 0.07);
-  --contact: oklch(0.26 0.035 262 / 0.10);
-  --ambient: oklch(0.26 0.035 262 / 0.13);
+  --bevel-dark: oklch(0.26 0.030 320 / 0.07);
+  --contact: oklch(0.26 0.030 320 / 0.10);
+  --ambient: oklch(0.26 0.030 320 / 0.13);
   --texture-opacity: 0.035;
 
-  --sidebar: oklch(0.972 0.012 250);
+  --sidebar: oklch(0.973 0.010 328);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.925 0.045 254);
+  --sidebar-accent: oklch(0.926 0.044 320);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--rule);
   --sidebar-ring: var(--ring);
@@ -182,35 +186,35 @@
 
     /* The same desk at night. Materials keep their logic: highlights get
      subtler, shadows get deeper, colours stay bright so money still reads. */
-    --background: oklch(0.215 0.028 264);
-    --desk-top: oklch(0.245 0.030 264);
-    --desk-bottom: oklch(0.192 0.026 264);
-    --foreground: oklch(0.955 0.010 250);
+    --background: oklch(0.218 0.024 322);
+    --desk-top: oklch(0.248 0.026 322);
+    --desk-bottom: oklch(0.195 0.022 322);
+    --foreground: oklch(0.955 0.008 325);
 
-    --card: oklch(0.285 0.030 264);
+    --card: oklch(0.288 0.026 322);
     --card-foreground: var(--foreground);
-    --popover: oklch(0.302 0.032 264);
+    --popover: oklch(0.305 0.028 322);
     --popover-foreground: var(--foreground);
 
-    --primary: oklch(0.665 0.190 260);
-    --primary-lit: oklch(0.735 0.170 260);
-    --primary-deep: oklch(0.545 0.195 262);
-    --primary-foreground: oklch(0.165 0.040 264);
+    --primary: oklch(0.665 0.180 320);
+    --primary-lit: oklch(0.735 0.160 320);
+    --primary-deep: oklch(0.525 0.185 320);
+    --primary-foreground: oklch(0.170 0.035 322);
 
-    --secondary: oklch(0.345 0.032 264);
+    --secondary: oklch(0.348 0.028 322);
     --secondary-foreground: var(--foreground);
-    --muted: oklch(0.328 0.028 264);
-    --muted-foreground: oklch(0.745 0.024 258);
-    --accent: oklch(0.392 0.058 262);
-    --accent-foreground: oklch(0.945 0.030 258);
+    --muted: oklch(0.330 0.024 322);
+    --muted-foreground: oklch(0.748 0.020 322);
+    --accent: oklch(0.395 0.055 320);
+    --accent-foreground: oklch(0.948 0.028 322);
 
     --destructive: oklch(0.685 0.195 26);
 
-    --rule: oklch(0.392 0.028 262);
-    --rule-strong: oklch(0.492 0.032 262);
+    --rule: oklch(0.395 0.024 322);
+    --rule-strong: oklch(0.495 0.028 322);
     --border: var(--rule);
-    --input: oklch(0.432 0.030 262);
-    --ring: oklch(0.665 0.190 260);
+    --input: oklch(0.435 0.026 322);
+    --ring: oklch(0.665 0.180 320);
 
     --credit: oklch(0.775 0.165 155);
     --credit-lit: oklch(0.835 0.150 155);
@@ -222,11 +226,11 @@
     --warn-lit: oklch(0.865 0.140 82);
     --warn-soft: oklch(0.355 0.070 80);
 
-    --chart-1: oklch(0.665 0.190 260);
+    --chart-1: oklch(0.665 0.180 320);
     --chart-2: oklch(0.775 0.165 155);
     --chart-3: oklch(0.815 0.150 80);
     --chart-4: oklch(0.735 0.175 28);
-    --chart-5: oklch(0.715 0.135 305);
+    --chart-5: oklch(0.715 0.125 232);
 
     --bevel-light: rgb(255 255 255 / 0.10);
     --bevel-dark: rgb(0 0 0 / 0.30);
@@ -234,11 +238,11 @@
     --ambient: rgb(0 0 0 / 0.42);
     --texture-opacity: 0.05;
 
-    --sidebar: oklch(0.245 0.030 264);
+    --sidebar: oklch(0.248 0.026 322);
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: oklch(0.392 0.058 262);
+    --sidebar-accent: oklch(0.395 0.055 320);
     --sidebar-accent-foreground: var(--accent-foreground);
     --sidebar-border: var(--rule);
     --sidebar-ring: var(--ring);

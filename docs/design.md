@@ -56,10 +56,43 @@ Bright, saturated, daylight-legible.
 | Token | Role |
 | --- | --- |
 | `background` | A lit desk: a soft vertical gradient with a fixed paper grain over it |
-| `primary` | Enamel blue. **The only loud colour.** The primary action and the active nav tile |
+| `primary` | The identity colour. **The only loud colour.** The primary action and the active nav tile |
 | `credit` | Green — money owed **to** you |
 | `debit` | Red-orange — money **you** owe |
 | `warn` | Amber — parse warnings, price mismatches, unresolved quantities |
+
+### Why the identity colour cannot be any hue you like
+
+Three hues are **reserved for meaning**:
+
+```
+credit  green       (152)  money owed to you
+debit   red-orange  (25)   money you owe
+warn    amber       (68)   needs a human decision
+```
+
+The identity colour has to sit clearly away from all three, or a coloured
+button starts reading as a coloured amount. That is an arithmetic-legibility
+constraint, not a taste one — and it is why there is no terracotta, marigold or
+forest-green option, however well they would suit a flat in India.
+
+### The palettes
+
+Defined in [`app/palettes.css`](../app/palettes.css), selected by `data-palette`
+on `<html>`. A palette **only** changes the identity tokens (`primary` triad,
+`accent`, `ring`, `chart-1`) and the faint hue in the desk and rules. It never
+touches `credit`, `debit` or `warn` — so money reads identically in all of them.
+
+| Palette | Identity | Notes |
+| --- | --- | --- |
+| **Plum** (default) | Violet-magenta (318) | Warm, rich, furthest from every reserved hue |
+| **Peacock** | Deep teal (208) | Fresh; 56° from credit green, so the two never blur |
+| **Wine** | Deep maroon (18) | The warm option. Dark and low-chroma, and it is the one palette that also shifts `debit` toward orange, because its identity hue is the closest to a reserved one |
+| **Ink** | Near-black (265) | No identity colour at all, so the only colour on screen is money. Inverts to near-white in dark mode, where a near-black button would vanish |
+
+In demo mode a switcher in the banner writes `data-palette` and remembers it;
+an inline boot script applies it before first paint so navigation does not
+flash the default. Plum carries no attribute, so production needs none.
 
 `credit` / `debit` / `warn` are semantic and **never decorative**. Colour on a
 number is always a claim about the direction of money — and it is always paired

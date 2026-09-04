@@ -1,0 +1,239 @@
+/* ---------------------------------------------------------------------------
+   Alternate identity palettes.
+
+   A palette only ever changes the **identity** colour -- the enamel you press,
+   the ring, the accent tint, and the faint hue in the desk. It never touches
+   `credit`, `debit` or `warn`.
+
+   That separation is the whole point. Three hues are reserved for meaning:
+
+     credit  green       (152)  money owed to you
+     debit   red-orange  (25)   money you owe
+     warn    amber       (68)   something needs a human decision
+
+   An identity colour sitting near any of those makes a coloured button read as
+   a coloured amount. So every palette here is chosen from the hue space those
+   three leave free -- which is why there is no terracotta, marigold or forest
+   option, however well they would suit a flat in India.
+
+   Default (no attribute) is Plum, defined in globals.css.
+--------------------------------------------------------------------------- */
+
+/* --- Peacock: deep teal. Fresh, and a long way from the green of credit. --- */
+:root[data-palette="peacock"] {
+  --background: oklch(0.959 0.012 205);
+  --desk-top: oklch(0.979 0.010 205);
+  --desk-bottom: oklch(0.938 0.019 203);
+  --foreground: oklch(0.26 0.031 226);
+
+  --primary: oklch(0.560 0.118 208);
+  --primary-lit: oklch(0.648 0.108 208);
+  --primary-deep: oklch(0.455 0.108 212);
+  --primary-foreground: oklch(0.995 0.004 205);
+
+  --secondary: oklch(0.945 0.015 205);
+  --secondary-foreground: oklch(0.32 0.040 218);
+  --muted: oklch(0.948 0.011 205);
+  --muted-foreground: oklch(0.505 0.029 214);
+  --accent: oklch(0.924 0.042 205);
+  --accent-foreground: oklch(0.33 0.078 214);
+
+  --rule: oklch(0.892 0.013 205);
+  --rule-strong: oklch(0.815 0.021 205);
+  --input: oklch(0.882 0.015 205);
+  --ring: oklch(0.560 0.118 208);
+
+  --chart-1: oklch(0.560 0.118 208);
+  --chart-5: oklch(0.575 0.130 305);
+
+  --bevel-dark: oklch(0.26 0.031 226 / 0.07);
+  --contact: oklch(0.26 0.031 226 / 0.10);
+  --ambient: oklch(0.26 0.031 226 / 0.13);
+
+  --sidebar: oklch(0.972 0.011 205);
+  --sidebar-accent: oklch(0.924 0.042 205);
+}
+
+/* --- Graphite: ink. No identity colour at all, so the only colour on a
+       screen is money. The most ledger-like of the four. --------------------- */
+:root[data-palette="graphite"] {
+  --background: oklch(0.960 0.007 85);
+  --desk-top: oklch(0.980 0.006 85);
+  --desk-bottom: oklch(0.938 0.011 82);
+  --foreground: oklch(0.25 0.010 70);
+
+  --primary: oklch(0.325 0.022 265);
+  --primary-lit: oklch(0.405 0.022 265);
+  --primary-deep: oklch(0.245 0.020 265);
+  --primary-foreground: oklch(0.985 0.004 85);
+
+  --secondary: oklch(0.944 0.008 85);
+  --secondary-foreground: oklch(0.31 0.014 70);
+  --muted: oklch(0.947 0.006 85);
+  --muted-foreground: oklch(0.500 0.012 70);
+  --accent: oklch(0.916 0.010 85);
+  --accent-foreground: oklch(0.29 0.018 70);
+
+  --rule: oklch(0.890 0.008 85);
+  --rule-strong: oklch(0.812 0.012 85);
+  --input: oklch(0.880 0.009 85);
+  --ring: oklch(0.325 0.022 265);
+
+  --chart-1: oklch(0.325 0.022 265);
+  --chart-5: oklch(0.575 0.130 305);
+
+  --bevel-dark: oklch(0.25 0.010 70 / 0.08);
+  --contact: oklch(0.25 0.010 70 / 0.11);
+  --ambient: oklch(0.25 0.010 70 / 0.14);
+
+  --sidebar: oklch(0.972 0.007 85);
+  --sidebar-accent: oklch(0.916 0.010 85);
+}
+
+/* --- Wine: deep maroon. The warm option. Dark and low-chroma enough that it
+       never reads as the bright red-orange of a debit. --------------------- */
+:root[data-palette="wine"] {
+  --background: oklch(0.960 0.010 25);
+  --desk-top: oklch(0.980 0.008 25);
+  --desk-bottom: oklch(0.938 0.016 22);
+  --foreground: oklch(0.26 0.026 20);
+
+  --primary: oklch(0.430 0.132 18);
+  --primary-lit: oklch(0.510 0.128 18);
+  --primary-deep: oklch(0.345 0.115 18);
+  --primary-foreground: oklch(0.992 0.005 25);
+
+  --secondary: oklch(0.945 0.013 25);
+  --secondary-foreground: oklch(0.32 0.034 20);
+  --muted: oklch(0.948 0.009 25);
+  --muted-foreground: oklch(0.505 0.024 20);
+  --accent: oklch(0.925 0.032 20);
+  --accent-foreground: oklch(0.33 0.080 18);
+
+  --rule: oklch(0.892 0.011 25);
+  --rule-strong: oklch(0.815 0.018 25);
+  --input: oklch(0.882 0.013 25);
+  --ring: oklch(0.430 0.132 18);
+
+  /* Wine is the one palette whose identity hue lives near a reserved one, so
+     debit is pushed toward orange to keep the two unmistakable: the button is
+     dark and desaturated, the amount is bright and orange. */
+  --debit: oklch(0.600 0.200 38);
+  --debit-lit: oklch(0.680 0.185 40);
+  --debit-soft: oklch(0.957 0.045 42);
+
+  --chart-1: oklch(0.430 0.132 18);
+  --chart-4: oklch(0.600 0.200 38);
+  --chart-5: oklch(0.575 0.130 305);
+
+  --bevel-dark: oklch(0.26 0.026 20 / 0.07);
+  --contact: oklch(0.26 0.026 20 / 0.10);
+  --ambient: oklch(0.26 0.026 20 / 0.13);
+
+  --sidebar: oklch(0.972 0.010 25);
+  --sidebar-accent: oklch(0.925 0.032 20);
+}
+
+/* ---------------------------------------------------------------------------
+   The same four at night.
+
+   `:root[data-palette=...]` outranks the bare `:root` block inside the dark
+   media query on specificity, so these win wherever they are declared.
+--------------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="peacock"] {
+    --background: oklch(0.218 0.022 212);
+    --desk-top: oklch(0.248 0.024 212);
+    --desk-bottom: oklch(0.195 0.020 212);
+    --foreground: oklch(0.955 0.008 208);
+
+    --card: oklch(0.288 0.024 212);
+    --popover: oklch(0.305 0.026 212);
+
+    --primary: oklch(0.700 0.115 205);
+    --primary-lit: oklch(0.765 0.100 205);
+    --primary-deep: oklch(0.545 0.115 210);
+    --primary-foreground: oklch(0.170 0.032 212);
+
+    --secondary: oklch(0.348 0.026 212);
+    --muted: oklch(0.330 0.022 212);
+    --muted-foreground: oklch(0.748 0.019 210);
+    --accent: oklch(0.395 0.050 208);
+    --accent-foreground: oklch(0.948 0.026 208);
+
+    --rule: oklch(0.395 0.022 212);
+    --rule-strong: oklch(0.495 0.026 212);
+    --input: oklch(0.435 0.024 212);
+    --ring: oklch(0.700 0.115 205);
+
+    --chart-1: oklch(0.700 0.115 205);
+    --sidebar: oklch(0.248 0.024 212);
+    --sidebar-accent: oklch(0.395 0.050 208);
+  }
+
+  :root[data-palette="graphite"] {
+    --background: oklch(0.212 0.006 80);
+    --desk-top: oklch(0.242 0.007 80);
+    --desk-bottom: oklch(0.190 0.006 80);
+    --foreground: oklch(0.955 0.004 85);
+
+    --card: oklch(0.284 0.007 80);
+    --popover: oklch(0.302 0.008 80);
+
+    /* At night the ink primary has to invert: a near-black button on a
+       near-black desk would be invisible, so it becomes near-white. */
+    --primary: oklch(0.905 0.008 85);
+    --primary-lit: oklch(0.955 0.006 85);
+    --primary-deep: oklch(0.795 0.010 85);
+    --primary-foreground: oklch(0.205 0.008 80);
+
+    --secondary: oklch(0.345 0.007 80);
+    --muted: oklch(0.328 0.006 80);
+    --muted-foreground: oklch(0.748 0.006 82);
+    --accent: oklch(0.392 0.008 80);
+    --accent-foreground: oklch(0.948 0.005 85);
+
+    --rule: oklch(0.392 0.007 80);
+    --rule-strong: oklch(0.492 0.008 80);
+    --input: oklch(0.432 0.007 80);
+    --ring: oklch(0.905 0.008 85);
+
+    --chart-1: oklch(0.905 0.008 85);
+    --sidebar: oklch(0.242 0.007 80);
+    --sidebar-accent: oklch(0.392 0.008 80);
+  }
+
+  :root[data-palette="wine"] {
+    --background: oklch(0.216 0.020 20);
+    --desk-top: oklch(0.246 0.022 20);
+    --desk-bottom: oklch(0.193 0.018 20);
+    --foreground: oklch(0.955 0.007 25);
+
+    --card: oklch(0.286 0.022 20);
+    --popover: oklch(0.303 0.024 20);
+
+    --primary: oklch(0.615 0.155 15);
+    --primary-lit: oklch(0.690 0.140 15);
+    --primary-deep: oklch(0.480 0.145 15);
+    --primary-foreground: oklch(0.170 0.028 20);
+
+    --secondary: oklch(0.346 0.024 20);
+    --muted: oklch(0.329 0.020 20);
+    --muted-foreground: oklch(0.748 0.018 22);
+    --accent: oklch(0.393 0.048 18);
+    --accent-foreground: oklch(0.948 0.025 22);
+
+    --rule: oklch(0.393 0.020 20);
+    --rule-strong: oklch(0.493 0.024 20);
+    --input: oklch(0.433 0.022 20);
+    --ring: oklch(0.615 0.155 15);
+
+    /* Debit stays the brighter, more orange red, so the two never blur. */
+    --debit: oklch(0.760 0.170 38);
+    --debit-lit: oklch(0.815 0.150 40);
+
+    --chart-1: oklch(0.615 0.155 15);
+    --sidebar: oklch(0.246 0.022 20);
+    --sidebar-accent: oklch(0.393 0.048 18);
+  }
+}
