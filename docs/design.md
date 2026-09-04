@@ -51,57 +51,49 @@ read the ledger straight through is worse than one you cannot see behind.
 
 ## Palette
 
-Bright, saturated, daylight-legible.
+One scheme, light only, warm and genuinely bright.
 
 | Token | Role |
 | --- | --- |
-| `background` | A lit desk: a soft vertical gradient with a fixed paper grain over it |
-| `primary` | The identity colour. **The only loud colour.** The primary action and the active nav tile |
-| `credit` | Green — money owed **to** you |
-| `debit` | Red-orange — money **you** owe |
+| `background` | A sunlit desk: a soft vertical gradient with a fixed paper grain over it |
+| `primary` | **Tangerine.** The identity colour, and the only loud one — the primary action and the active nav tile |
+| `credit` | Deep green — money owed **to** you |
+| `debit` | Crimson — money **you** owe |
 | `warn` | Amber — parse warnings, price mismatches, unresolved quantities |
 
-### Why the identity colour cannot be any hue you like
+Tangerine because this is a ledger about food, and warm reads as domestic
+rather than corporate. It sits at L 0.560 specifically: measured, not guessed —
+at 0.585 white text on it came out at 4.41:1, just under the 4.5 AA floor for
+button text. A lighter orange would have needed dark text and read as a hazard
+sign.
 
-Three hues are **reserved for meaning**:
+### The one colour rule that matters
+
+Only `credit` and `debit` ever colour a **number**, so the pair that must stay
+unmistakable is those two against each other — not either against the brand.
+That is why `debit` is crimson (hue 12) rather than the usual red-orange: it
+keeps a clear distance from the tangerine primary at 48, which appears only as
+a solid button or tile and never as a figure.
+
+Colour never carries meaning alone: every signed amount also shows `+` or `−`.
+
+### Light only, deliberately
+
+There is no dark mode and no theme switcher. The `dark` variant is pointed at a
+`.dark` ancestor that nothing ever adds, which makes it permanently inert —
+that matters, because the shadcn primitives ship `dark:` utilities of their own
+and leaving the variant on its Tailwind default would fire them on any phone set
+to dark, half-theming the interface with no dark palette behind it.
+
+Measured contrast, all passing AA:
 
 ```
-credit  green       (152)  money owed to you
-debit   red-orange  (25)   money you owe
-warn    amber       (68)   needs a human decision
+white on primary (buttons)  4.90
+credit on paper             4.92
+debit on paper              5.86
+muted on paper              5.83
+ink on paper               15.71
 ```
-
-The identity colour has to sit clearly away from all three, or a coloured
-button starts reading as a coloured amount. That is an arithmetic-legibility
-constraint, not a taste one — and it is why there is no terracotta, marigold or
-forest-green option, however well they would suit a flat in India.
-
-### The palettes
-
-Defined in [`app/palettes.css`](../app/palettes.css), selected by `data-palette`
-on `<html>`. A palette **only** changes the identity tokens (`primary` triad,
-`accent`, `ring`, `chart-1`) and the faint hue in the desk and rules. It never
-touches `credit`, `debit` or `warn` — so money reads identically in all of them.
-
-| Palette | Identity | Notes |
-| --- | --- | --- |
-| **Plum** (default) | Violet-magenta (318) | Warm, rich, furthest from every reserved hue |
-| **Peacock** | Deep teal (208) | Fresh; 56° from credit green, so the two never blur |
-| **Wine** | Deep maroon (18) | The warm option. Dark and low-chroma, and it is the one palette that also shifts `debit` toward orange, because its identity hue is the closest to a reserved one |
-| **Ink** | Near-black (265) | No identity colour at all, so the only colour on screen is money. Inverts to near-white in dark mode, where a near-black button would vanish |
-
-In demo mode a switcher in the banner writes `data-palette` and remembers it;
-an inline boot script applies it before first paint so navigation does not
-flash the default. Plum carries no attribute, so production needs none.
-
-`credit` / `debit` / `warn` are semantic and **never decorative**. Colour on a
-number is always a claim about the direction of money — and it is always paired
-with a `+`/`−` sign, so it never carries the meaning alone.
-
-Dark mode is a real mode, not an inversion: the same desk at night, with
-subtler highlights, deeper shadows, and money colours kept bright. It keys off
-`prefers-color-scheme`, **not** a `.dark` class — there is no theme switcher, and
-a class-based variant made the whole dark palette dead code once already.
 
 ## Type
 
@@ -150,6 +142,6 @@ Not optional, and not restated per component:
   the previous 32px default was below a comfortable touch target on a phone.
 - **Visible focus.** One `:focus-visible` ring, defined once, never removed.
 - **Reduced motion respected** globally.
-- **Readable contrast** in both themes.
+- **Readable contrast**, measured rather than eyeballed (see Palette).
 - **No layout zoom on iOS** — inputs ≥16px, `viewportFit: cover`, and
   `env(safe-area-inset-*)` respected top and bottom.

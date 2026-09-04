@@ -1,18 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/* Alternate identity palettes, selected by data-palette on <html>. */
-@import "./palettes.css";
 
 /**
- * Dark keys off the OS preference, not a `.dark` class.
+ * This app is light-only, deliberately.
  *
- * There is no theme switcher in v1, and shadcn's default variant targets a
- * class only a theme provider applies -- which made the entire dark palette
- * dead code once already. The variant and the token block below share this one
- * source of truth: no JS, and no flash of the wrong theme on first paint.
+ * The `dark` variant is pointed at a `.dark` ancestor that nothing in the app
+ * ever adds, which makes it permanently inert. That matters: the shadcn
+ * primitives ship `dark:` utilities of their own, and leaving the variant on
+ * its Tailwind default (`prefers-color-scheme`) would fire them on any phone
+ * set to dark -- half-theming the interface with no dark palette behind it.
  */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:is(.dark *));
 
 /* ---------------------------------------------------------------------------
    FlatSplit design tokens -- bright skeuomorphic.
@@ -98,58 +97,62 @@
 :root {
   color-scheme: light;
 
-  /* A bright desk, warmed very slightly toward the identity hue. */
-  --background: oklch(0.960 0.011 330);
-  --desk-top: oklch(0.980 0.009 330);
-  --desk-bottom: oklch(0.940 0.017 328);
-  --foreground: oklch(0.26 0.030 320);
+  /* A sunlit desk. Warm and genuinely bright -- the previous palettes were
+     dark jewel tones, which is the opposite of what a kitchen ledger wants. */
+  --background: oklch(0.968 0.013 78);
+  --desk-top: oklch(0.984 0.011 80);
+  --desk-bottom: oklch(0.948 0.020 74);
+  --foreground: oklch(0.255 0.026 62);
 
   /* Paper. The thing entries are written on. */
-  --card: oklch(0.997 0.002 250);
+  --card: oklch(0.996 0.004 85);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.998 0.002 250);
+  --popover: oklch(0.998 0.003 85);
   --popover-foreground: var(--foreground);
 
-  /* Enamel plum. Bright, saturated, and used for anything you can press.
-     Sits far from every reserved money hue (credit 152, debit 25, warn 68),
-     so a coloured button can never be mistaken for a coloured amount. */
-  --primary: oklch(0.545 0.195 318);
-  --primary-lit: oklch(0.625 0.180 318);
-  --primary-deep: oklch(0.445 0.180 320);
-  --primary-foreground: oklch(0.995 0.004 320);
+  /* Enamel tangerine. Warm, food-coloured, and bright without being shrill.
+     Measured, not guessed: at L 0.585 white came out at 4.41:1, just under the
+     4.5 AA floor for button text, so it is pulled down to 0.560. A lighter
+     orange would have needed dark text and read as a hazard sign. */
+  --primary: oklch(0.560 0.178 48);
+  --primary-lit: oklch(0.652 0.168 52);
+  --primary-deep: oklch(0.462 0.164 43);
+  --primary-foreground: oklch(0.995 0.006 80);
 
-  --secondary: oklch(0.946 0.014 328);
-  --secondary-foreground: oklch(0.32 0.040 320);
-  --muted: oklch(0.949 0.010 328);
-  --muted-foreground: oklch(0.505 0.028 320);
-  --accent: oklch(0.926 0.044 320);
-  --accent-foreground: oklch(0.34 0.100 320);
+  --secondary: oklch(0.948 0.016 80);
+  --secondary-foreground: oklch(0.32 0.038 60);
+  --muted: oklch(0.951 0.012 80);
+  --muted-foreground: oklch(0.505 0.026 62);
+  --accent: oklch(0.936 0.052 66);
+  --accent-foreground: oklch(0.335 0.092 48);
 
-  --destructive: oklch(0.595 0.215 26);
+  --destructive: oklch(0.530 0.205 12);
 
-  --rule: oklch(0.893 0.012 328);
-  --rule-strong: oklch(0.816 0.020 328);
+  --rule: oklch(0.897 0.014 78);
+  --rule-strong: oklch(0.820 0.022 76);
   --border: var(--rule);
-  --input: oklch(0.883 0.014 328);
-  --ring: oklch(0.545 0.195 318);
+  --input: oklch(0.887 0.016 78);
+  --ring: oklch(0.560 0.178 48);
 
-  /* Brighter, more saturated money colours than a typical ledger, so the
-     direction of an amount reads instantly on a phone in daylight. */
-  --credit: oklch(0.545 0.155 152);
-  --credit-lit: oklch(0.655 0.160 152);
-  --credit-soft: oklch(0.945 0.058 152);
-  --debit: oklch(0.585 0.205 25);
-  --debit-lit: oklch(0.665 0.195 28);
-  --debit-soft: oklch(0.955 0.045 28);
-  --warn: oklch(0.605 0.150 68);
-  --warn-lit: oklch(0.775 0.155 78);
-  --warn-soft: oklch(0.958 0.072 82);
+  /* Money direction. Only these two ever colour a number, so the pair that
+     must stay unmistakable is credit against debit -- not either against the
+     brand. Debit is pushed to crimson (12) rather than the usual red-orange,
+     which keeps a good distance from the tangerine primary at 50. */
+  --credit: oklch(0.520 0.148 158);
+  --credit-lit: oklch(0.625 0.150 158);
+  --credit-soft: oklch(0.940 0.055 158);
+  --debit: oklch(0.530 0.205 12);
+  --debit-lit: oklch(0.625 0.195 14);
+  --debit-soft: oklch(0.952 0.042 14);
+  --warn: oklch(0.520 0.110 88);
+  --warn-lit: oklch(0.755 0.150 90);
+  --warn-soft: oklch(0.957 0.075 92);
 
-  --chart-1: oklch(0.545 0.195 318);
-  --chart-2: oklch(0.545 0.155 152);
-  --chart-3: oklch(0.685 0.155 72);
-  --chart-4: oklch(0.585 0.205 25);
-  --chart-5: oklch(0.575 0.120 232);
+  --chart-1: oklch(0.560 0.178 48);
+  --chart-2: oklch(0.520 0.148 158);
+  --chart-3: oklch(0.640 0.140 96);
+  --chart-4: oklch(0.530 0.205 12);
+  --chart-5: oklch(0.560 0.125 250);
 
   --radius: 0.875rem;
 
@@ -165,88 +168,19 @@
 
   /* --- the four layers of depth ------------------------------------------ */
   --bevel-light: rgb(255 255 255 / 0.9);
-  --bevel-dark: oklch(0.26 0.030 320 / 0.07);
-  --contact: oklch(0.26 0.030 320 / 0.10);
-  --ambient: oklch(0.26 0.030 320 / 0.13);
+  --bevel-dark: oklch(0.255 0.026 62 / 0.08);
+  --contact: oklch(0.255 0.026 62 / 0.11);
+  --ambient: oklch(0.255 0.026 62 / 0.14);
   --texture-opacity: 0.035;
 
-  --sidebar: oklch(0.973 0.010 328);
+  --sidebar: oklch(0.975 0.012 80);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.926 0.044 320);
+  --sidebar-accent: oklch(0.936 0.052 66);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--rule);
   --sidebar-ring: var(--ring);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-
-    /* The same desk at night. Materials keep their logic: highlights get
-     subtler, shadows get deeper, colours stay bright so money still reads. */
-    --background: oklch(0.218 0.024 322);
-    --desk-top: oklch(0.248 0.026 322);
-    --desk-bottom: oklch(0.195 0.022 322);
-    --foreground: oklch(0.955 0.008 325);
-
-    --card: oklch(0.288 0.026 322);
-    --card-foreground: var(--foreground);
-    --popover: oklch(0.305 0.028 322);
-    --popover-foreground: var(--foreground);
-
-    --primary: oklch(0.665 0.180 320);
-    --primary-lit: oklch(0.735 0.160 320);
-    --primary-deep: oklch(0.525 0.185 320);
-    --primary-foreground: oklch(0.170 0.035 322);
-
-    --secondary: oklch(0.348 0.028 322);
-    --secondary-foreground: var(--foreground);
-    --muted: oklch(0.330 0.024 322);
-    --muted-foreground: oklch(0.748 0.020 322);
-    --accent: oklch(0.395 0.055 320);
-    --accent-foreground: oklch(0.948 0.028 322);
-
-    --destructive: oklch(0.685 0.195 26);
-
-    --rule: oklch(0.395 0.024 322);
-    --rule-strong: oklch(0.495 0.028 322);
-    --border: var(--rule);
-    --input: oklch(0.435 0.026 322);
-    --ring: oklch(0.665 0.180 320);
-
-    --credit: oklch(0.775 0.165 155);
-    --credit-lit: oklch(0.835 0.150 155);
-    --credit-soft: oklch(0.345 0.070 155);
-    --debit: oklch(0.735 0.175 28);
-    --debit-lit: oklch(0.795 0.155 30);
-    --debit-soft: oklch(0.352 0.082 28);
-    --warn: oklch(0.815 0.150 80);
-    --warn-lit: oklch(0.865 0.140 82);
-    --warn-soft: oklch(0.355 0.070 80);
-
-    --chart-1: oklch(0.665 0.180 320);
-    --chart-2: oklch(0.775 0.165 155);
-    --chart-3: oklch(0.815 0.150 80);
-    --chart-4: oklch(0.735 0.175 28);
-    --chart-5: oklch(0.715 0.125 232);
-
-    --bevel-light: rgb(255 255 255 / 0.10);
-    --bevel-dark: rgb(0 0 0 / 0.30);
-    --contact: rgb(0 0 0 / 0.36);
-    --ambient: rgb(0 0 0 / 0.42);
-    --texture-opacity: 0.05;
-
-    --sidebar: oklch(0.248 0.026 322);
-    --sidebar-foreground: var(--foreground);
-    --sidebar-primary: var(--primary);
-    --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: oklch(0.395 0.055 320);
-    --sidebar-accent-foreground: var(--accent-foreground);
-    --sidebar-border: var(--rule);
-    --sidebar-ring: var(--ring);
-}
 }
 
 @layer base {
