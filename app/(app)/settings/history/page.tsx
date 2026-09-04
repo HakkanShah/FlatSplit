@@ -3,6 +3,8 @@ import { ChevronLeft } from "lucide-react";
 import { requireContext } from "@/lib/data/context";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { isDemoMode } from "@/lib/demo/mode";
+import { demoAuditLog } from "@/lib/demo/fixtures";
 
 /**
  * The audit log.
@@ -32,16 +34,7 @@ const ACTION_LABELS: Record<string, string> = {
 
 export default async function HistoryPage() {
   const context = await requireContext();
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("audit_log")
-    .select("id, actor_profile_id, action, entity_type, entity_id, after, source, created_at")
-    .eq("household_id", context.householdId)
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  if (error) throw error;
+  const data = isDemoMode() ? demoAuditLog() : await loadAuditLog(context.householdId);
 
   const nameOf = (profileId: string | null) =>
     context.members.find((m) => m.profileId === profileId)?.displayName ?? "Someone";
@@ -119,4 +112,18 @@ function reasonOf(after: unknown): string | null {
   if (after === null || typeof after !== "object") return null;
   const reason = (after as { reason?: unknown }).reason;
   return typeof reason === "string" && reason.trim() !== "" ? reason : null;
+}
+
+/** The append-only trail, newest first. */
+async function loadAuditLog(householdId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("audit_log")
+    .select("id, actor_profile_id, action, entity_type, entity_id, after, source, created_at")
+    .eq("household_id", householdId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) throw error;
+  return data ?? [];
 }

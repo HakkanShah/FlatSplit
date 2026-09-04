@@ -3,6 +3,8 @@ import { toPaise, formatRupees, type Paise } from "@/lib/money/paise";
 import { settle, type Transfer } from "@/lib/money/settle";
 import { endOfMonth, type ISODate } from "@/lib/date/civil";
 import { formatMonthLong, monthKey } from "@/lib/date/ist";
+import { isDemoMode } from "@/lib/demo/mode";
+import { demoStatement } from "@/lib/demo/reads";
 
 /**
  * The month-end statement.
@@ -70,6 +72,8 @@ export async function buildStatement(
   members: readonly { id: string; displayName: string }[],
   anyDateInMonth: ISODate,
 ): Promise<Statement> {
+  if (isDemoMode()) return demoStatement(members, anyDateInMonth);
+
   const month = monthKey(anyDateInMonth);
   const periodEnd = endOfMonth(month);
   const supabase = await createClient();

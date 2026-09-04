@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { requireContext, memberName } from "@/lib/data/context";
-import { getBalances, getPayments } from "@/lib/data/balances";
+import { getBalances, getOutstanding, getPayments } from "@/lib/data/balances";
 import { Amount } from "@/components/money/amount";
 import { RecordPaymentButton } from "@/components/balances/record-payment";
 import { recordPayment } from "@/lib/actions/payments";
@@ -15,15 +15,17 @@ export default async function BalancesPage() {
   const context = await requireContext();
   const today = todayIST();
 
-  const [settlement, payments] = await Promise.all([
+  const [settlement, payments, outstanding] = await Promise.all([
     getBalances(
       context.householdId,
       context.members.map((m) => ({ id: m.id, displayName: m.displayName })),
     ),
     getPayments(context.householdId, 20),
+    getOutstanding(context.householdId),
   ]);
 
   const mine = settlement.balances.find((b) => b.memberId === context.me.id);
+  const outstandingTotal = outstanding.reduce((a, o) => a + o.amountPaise, 0n);
 
   return (
     <div className="px-4 pb-24 pt-6">
@@ -84,6 +86,32 @@ export default async function BalancesPage() {
         </p>
       </section>
 
+
+      {/* Money the flat still owes outside itself -- Paripati's running tab and
+          any unpaid bill. Deliberately separate from the balances above: until
+          somebody fronts it, this is not a debt between flatmates. */}
+      {outstandingTotal > 0n ? (
+        <section className="mt-8">
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 className="text-sm font-semibold">Still to pay Paripati</h2>
+            <Amount paise={outstandingTotal} size="lg" />
+          </div>
+          <p className="mb-2 text-xs text-muted-foreground">
+            Nobody has fronted these yet, so they are not part of the balances above.
+          </p>
+          <ul className="ruled rounded-lg border bg-card">
+            {outstanding.map((row) => (
+              <li key={row.memberId} className="flex items-baseline justify-between px-4 py-2.5">
+                <span className="text-sm">{memberName(context.members, row.memberId)}</span>
+                <Amount
+                  paise={row.amountPaise}
+                  tone={row.memberId === context.me.id ? "default" : "muted"}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className="mt-8">
         <h2 className="mb-2 text-sm font-semibold">Settle up</h2>
 

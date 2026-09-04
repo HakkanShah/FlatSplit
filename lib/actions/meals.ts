@@ -10,6 +10,7 @@ import { resolvePriceOn, type PriceWindow } from "@/lib/money/menu";
 import { checkDateSanity } from "@/lib/date/ist";
 import type { ISODate } from "@/lib/date/civil";
 import { humaniseDbError, type ActionResult } from "./errors";
+import { DEMO_READONLY_MESSAGE, isDemoMode } from "@/lib/demo/mode";
 
 /**
  * Writing a meal.
@@ -163,6 +164,8 @@ function toPayload(input: MealInput, priced: ReturnType<typeof priceMeal>) {
 }
 
 export async function createMeal(raw: unknown): Promise<ActionResult<{ mealId: string }>> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const parsed = mealInput.safeParse(raw);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
@@ -202,6 +205,8 @@ export async function createMeal(raw: unknown): Promise<ActionResult<{ mealId: s
 }
 
 export async function voidMeal(mealId: string, reason: string): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   if (reason.trim() === "") {
     return { ok: false, error: "Say why this is being voided." };
   }
@@ -223,6 +228,8 @@ export async function replaceMeal(
   raw: unknown,
   reason: string,
 ): Promise<ActionResult<{ mealId: string }>> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const parsed = mealInput.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "that entry is not valid" };

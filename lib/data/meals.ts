@@ -3,6 +3,14 @@ import { toPaise, type Paise } from "@/lib/money/paise";
 import type { ISODate } from "@/lib/date/civil";
 import { monthKey } from "@/lib/date/ist";
 import { endOfMonth } from "@/lib/date/civil";
+import { isDemoMode } from "@/lib/demo/mode";
+import {
+  demoMeal,
+  demoMealsBetween,
+  demoMemberMonthFood,
+  demoMemberMonthFoodTotals,
+  demoVendorMonthTotals,
+} from "@/lib/demo/reads";
 
 /**
  * Reads for the meal screens. Every query is scoped by household explicitly as
@@ -131,6 +139,8 @@ export async function getMealsBetween(
   from: ISODate,
   to: ISODate,
 ): Promise<MealView[]> {
+  if (isDemoMode()) return demoMealsBetween(from, to);
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("meals")
@@ -151,6 +161,8 @@ export async function getMealsOn(householdId: string, date: ISODate): Promise<Me
 }
 
 export async function getMeal(mealId: string): Promise<MealView | null> {
+  if (isDemoMode()) return demoMeal(mealId);
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("meals")
@@ -168,6 +180,8 @@ export async function getMemberMonthFood(
   memberId: string,
   anyDateInMonth: ISODate,
 ): Promise<Paise> {
+  if (isDemoMode()) return demoMemberMonthFood(memberId, anyDateInMonth);
+
   const supabase = await createClient();
   const month = monthKey(anyDateInMonth);
 
@@ -195,6 +209,8 @@ export async function getVendorMonthTotals(
   householdId: string,
   anyDateInMonth: ISODate,
 ): Promise<VendorMonthTotal[]> {
+  if (isDemoMode()) return demoVendorMonthTotals(anyDateInMonth);
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("v_vendor_month_total")
@@ -226,6 +242,8 @@ export async function getMemberMonthFoodTotals(
   householdId: string,
   anyDateInMonth: ISODate,
 ): Promise<MemberFoodTotal[]> {
+  if (isDemoMode()) return demoMemberMonthFoodTotals(anyDateInMonth);
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("v_member_month_food")

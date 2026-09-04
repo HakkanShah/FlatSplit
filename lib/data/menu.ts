@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Paise } from "@/lib/money/paise";
 import type { PricedMenuItem } from "@/lib/money/menu";
+import { isDemoMode } from "@/lib/demo/mode";
+import { demoMenuPriced, demoSerialisedMenu } from "@/lib/demo/reads";
 
 /**
  * The menu, with its full price history.
@@ -11,6 +13,8 @@ import type { PricedMenuItem } from "@/lib/money/menu";
  * September's.
  */
 export async function getMenuWithPrices(householdId: string): Promise<PricedMenuItem[]> {
+  if (isDemoMode()) return demoMenuPriced();
+
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -76,6 +80,8 @@ export type SerialisedMenuItem = {
 };
 
 export async function getSerialisedMenu(householdId: string): Promise<SerialisedMenuItem[]> {
+  if (isDemoMode()) return demoSerialisedMenu();
+
   const supabase = await createClient();
 
   const { data, error } = await supabase

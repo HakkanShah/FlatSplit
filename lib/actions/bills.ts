@@ -9,6 +9,7 @@ import { splitByWeights, type Weight } from "@/lib/money/split";
 import { presentDayWeights, residentWeights } from "@/lib/money/presence";
 import { humaniseDbError, type ActionResult } from "./errors";
 import type { DateRange } from "@/lib/date/civil";
+import { DEMO_READONLY_MESSAGE, isDemoMode } from "@/lib/demo/mode";
 
 /**
  * Writing a bill.
@@ -103,6 +104,8 @@ export async function previewBillSplit(
 }
 
 export async function createBill(raw: unknown): Promise<ActionResult<{ billId: string }>> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const parsed = billInput.safeParse(raw);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
@@ -168,6 +171,8 @@ export async function createBill(raw: unknown): Promise<ActionResult<{ billId: s
 }
 
 export async function voidBill(billId: string, reason: string): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   if (reason.trim() === "") return { ok: false, error: "Say why this is being voided." };
 
   const supabase = await createClient();

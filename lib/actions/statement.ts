@@ -7,6 +7,7 @@ import { buildStatement } from "@/lib/data/statement";
 import { humaniseDbError, type ActionResult } from "./errors";
 import { isISODate } from "@/lib/date/civil";
 import { monthKey } from "@/lib/date/ist";
+import { DEMO_READONLY_MESSAGE, isDemoMode } from "@/lib/demo/mode";
 
 /**
  * Locking and unlocking a month.
@@ -33,6 +34,8 @@ function serialise(value: unknown): unknown {
 }
 
 export async function lockMonth(month: string): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   if (!isISODate(month)) return { ok: false, error: "That is not a month." };
 
   const context = await requireContext();
@@ -69,6 +72,8 @@ export async function lockMonth(month: string): Promise<ActionResult> {
 }
 
 export async function unlockMonth(month: string, reason: string): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   if (!isISODate(month)) return { ok: false, error: "That is not a month." };
   if (reason.trim() === "") {
     return { ok: false, error: "Say why this month is being reopened." };

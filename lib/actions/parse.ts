@@ -11,6 +11,7 @@ import { runReport, type ReportAnswer } from "@/lib/ai/reports";
 import { todayIST, monthKey } from "@/lib/date/ist";
 import { humaniseDbError, type ActionResult } from "./errors";
 import type { ResolvableMember } from "@/lib/ai/resolve";
+import { DEMO_READONLY_MESSAGE, isDemoMode } from "@/lib/demo/mode";
 
 /**
  * The AI entry point.
@@ -212,6 +213,8 @@ export async function parseAndStage(utterance: string): Promise<ActionResult<Par
 export async function confirmPendingAction(
   actionId: string,
 ): Promise<ActionResult<{ entityId: string }>> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const supabase = await createClient();
 
   const { data, error } = await supabase.rpc("apply_pending_action", {
@@ -225,6 +228,8 @@ export async function confirmPendingAction(
 }
 
 export async function rejectPendingAction(actionId: string): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("pending_actions")

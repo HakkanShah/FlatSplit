@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { toPaise, type Paise } from "@/lib/money/paise";
 import { settle, type Balance, type Transfer } from "@/lib/money/settle";
+import { isDemoMode } from "@/lib/demo/mode";
+import { demoBalances, demoPaymentHistory } from "@/lib/demo/reads";
+import { demoOutstanding } from "@/lib/demo/fixtures";
 
 /**
  * Balances and the settlement list.
@@ -36,6 +39,8 @@ export async function getBalances(
   householdId: string,
   members: readonly { id: string; displayName: string }[],
 ): Promise<SettlementView> {
+  if (isDemoMode()) return demoBalances(members);
+
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -125,6 +130,8 @@ export async function getPayments(
   householdId: string,
   limit = 50,
 ): Promise<PaymentHistoryRow[]> {
+  if (isDemoMode()) return demoPaymentHistory();
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("payments")
@@ -145,4 +152,39 @@ export async function getPayments(
     method: p.method,
     note: p.note,
   }));
+}
+
+export type OutstandingRow = {
+  readonly memberId: string;
+  readonly amountPaise: Paise;
+};
+
+/**
+ * Each person's share of entries nobody in the flat has paid for yet.
+ *
+ * Kept out of `v_member_balances` deliberately: until a flatmate fronts the
+ * money, an unpaid Paripati order is a debt to Paripati, not to each other.
+ * Folding it into the internal balances is what used to leave the ledger
+ * permanently unbalanced for the whole of an ordinary month.
+ */
+export async function getOutstanding(householdId: string): Promise<OutstandingRow[]> {
+  if (isDemoMode()) return demoOutstanding();
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("v_member_outstanding")
+    .select("member_id, amount_paise")
+    .eq("household_id", householdId);
+
+  if (error) throw error;
+
+  const byMember = new Map<string, bigint>();
+  for (const row of data ?? []) {
+    if (row.member_id === null) continue;
+    byMember.set(row.member_id, (byMember.get(row.member_id) ?? 0n) + toPaise(row.amount_paise ?? 0));
+  }
+
+  return [...byMember.entries()]
+    .map(([memberId, amount]) => ({ memberId, amountPaise: amount as Paise }))
+    .sort((a, b) => Number(b.amountPaise - a.amountPaise));
 }

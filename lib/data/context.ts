@@ -3,6 +3,8 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import { toAbsence, toMember, toMenuItem, type AbsenceRow, type MemberRow, type MenuItemRow } from "@/lib/supabase/rows";
 import type { PresenceMember } from "@/lib/money/presence";
 import type { ISODate } from "@/lib/date/civil";
+import { isDemoMode } from "@/lib/demo/mode";
+import { demoContext } from "@/lib/demo/reads";
 
 /**
  * The household context every screen needs: who you are, who lives here, what
@@ -35,6 +37,10 @@ export class NoHouseholdError extends Error {
 }
 
 export const loadContext = cache(async (): Promise<HouseholdContext | null> => {
+  // Demo mode short-circuits before any Supabase client is constructed, so the
+  // app runs with no project configured at all.
+  if (isDemoMode()) return demoContext();
+
   const user = await getUser();
   if (!user) return null;
 

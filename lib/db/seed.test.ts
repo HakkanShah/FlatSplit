@@ -364,10 +364,22 @@ describe("the August ledger, replayed", () => {
       ),
     );
 
-    // Nobody has paid for food yet, so the ledger is short by exactly the
-    // unpaid vendor total -- not by an arbitrary amount.
+    // The internal ledger always balances: every paise charged to somebody was
+    // fronted by somebody else in the flat.
     const net = balances.reduce((a, b) => a + Number(b.net_paise), 0);
-    expect(net).toBe(-seed.expectedTotals.vendorGrandTotal);
+    expect(net).toBe(0);
+
+    // Nobody has paid Paripati yet, so the whole vendor total sits in
+    // outstanding rather than in the balances above.
+    const outstanding = await t.asAdmin(() =>
+      t.query<{ amount_paise: string }>(
+        `select amount_paise from v_member_outstanding
+         where household_id = $1 and kind = 'vendor'`,
+        [householdId],
+      ),
+    );
+    const outstandingTotal = outstanding.reduce((a, r) => a + Number(r.amount_paise), 0);
+    expect(outstandingTotal).toBe(seed.expectedTotals.vendorGrandTotal);
 
     // And the bills that were paid net to zero among themselves.
     expect(Number(totalPaid.total)).toBeGreaterThan(0);

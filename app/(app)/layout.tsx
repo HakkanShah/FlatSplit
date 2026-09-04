@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { loadContext } from "@/lib/data/context";
 import { BottomNav } from "@/components/shell/bottom-nav";
 import { RealtimeRefresh } from "@/components/shell/realtime-refresh";
+import { DemoBanner } from "@/components/shell/demo-banner";
+import { isDemoMode } from "@/lib/demo/mode";
 
 /**
  * The signed-in shell.
@@ -15,7 +17,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <RealtimeRefresh householdId={context.householdId} />
+      <DemoBanner />
+      {/* Realtime needs a live Supabase connection; the demo has none. */}
+      {isDemoMode() ? null : <RealtimeRefresh householdId={context.householdId} />}
       <div className="mx-auto w-full max-w-lg flex-1 pb-6">{children}</div>
       <BottomNav />
     </div>

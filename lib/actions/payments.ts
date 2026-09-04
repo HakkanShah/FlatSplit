@@ -6,6 +6,7 @@ import { requireContext } from "@/lib/data/context";
 import { paymentInput } from "@/lib/validation/entries";
 import { rupeesToPaise } from "@/lib/money/paise";
 import { humaniseDbError, type ActionResult } from "./errors";
+import { DEMO_READONLY_MESSAGE, isDemoMode } from "@/lib/demo/mode";
 
 /**
  * Recording a settlement.
@@ -16,6 +17,8 @@ import { humaniseDbError, type ActionResult } from "./errors";
  * toward zero at once.
  */
 export async function recordPayment(raw: unknown): Promise<ActionResult<{ paymentId: string }>> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const parsed = paymentInput.safeParse(raw);
   if (!parsed.success) {
     const first = parsed.error.issues[0];

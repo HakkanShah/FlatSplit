@@ -353,10 +353,18 @@ describe("views", () => {
         [f.householdId],
       ),
     );
-    // Nobody has paid for the August meal yet, so every net is negative and
-    // they sum to the unpaid total rather than to zero. What must hold is that
-    // the owed side accounts for every paisa of it.
+    // Nobody has paid for the August meal yet, so it is a debt to Paripati
+    // rather than between flatmates: the internal ledger still nets to zero,
+    // and the whole 14,750 sits in outstanding.
     const totalOwed = rows.reduce((a, r) => a + Number(r.net_paise), 0);
-    expect(totalOwed).toBe(-14_750);
+    expect(totalOwed).toBe(0);
+
+    const outstanding = await t.asAdmin(() =>
+      t.query<{ amount_paise: string }>(
+        `select amount_paise from v_member_outstanding where household_id = $1`,
+        [f.householdId],
+      ),
+    );
+    expect(outstanding.reduce((a, r) => a + Number(r.amount_paise), 0)).toBe(14_750);
   });
 });

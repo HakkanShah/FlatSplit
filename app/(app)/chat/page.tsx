@@ -5,6 +5,8 @@ import { confirmPendingAction, parseAndStage, rejectPendingAction } from "@/lib/
 import { Amount } from "@/components/money/amount";
 import { cn } from "@/lib/utils";
 import { todayIST, formatDayRelative } from "@/lib/date/ist";
+import { isDemoMode } from "@/lib/demo/mode";
+import { demoMessages } from "@/lib/demo/fixtures";
 
 /**
  * The conversation.
@@ -16,20 +18,11 @@ import { todayIST, formatDayRelative } from "@/lib/date/ist";
  */
 export default async function ChatPage() {
   const context = await requireContext();
-  const supabase = await createClient();
   const today = todayIST();
 
-  const { data, error } = await supabase
-    .from("assistant_messages")
-    .select("id, member_id, role, body, kind, payload, created_at")
-    .eq("household_id", context.householdId)
-    .order("created_at", { ascending: false })
-    .limit(80);
-
-  if (error) throw error;
-
-  // Newest first from the database, oldest first on screen.
-  const messages = (data ?? []).slice().reverse();
+  const messages = isDemoMode()
+    ? demoMessages()
+    : (await loadMessages(context.householdId)).slice().reverse();
 
   return (
     <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
@@ -118,4 +111,18 @@ function AnswerRows({ payload }: { readonly payload: unknown }) {
       ))}
     </div>
   );
+}
+
+/** The household transcript, newest first from the database. */
+async function loadMessages(householdId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("assistant_messages")
+    .select("id, member_id, role, body, kind, payload, created_at")
+    .eq("household_id", householdId)
+    .order("created_at", { ascending: false })
+    .limit(80);
+
+  if (error) throw error;
+  return data ?? [];
 }

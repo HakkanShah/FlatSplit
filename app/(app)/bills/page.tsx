@@ -6,9 +6,11 @@ import { Amount } from "@/components/money/amount";
 import { Button } from "@/components/ui/button";
 import { toPaise } from "@/lib/money/paise";
 import { formatDayShort } from "@/lib/date/ist";
+import { isDemoMode } from "@/lib/demo/mode";
+import { demoBillList } from "@/lib/demo/reads";
 
-export default async function BillsPage() {
-  const context = await requireContext();
+/** Bills and their stored shares, most recent period first. */
+async function loadBills(householdId: string) {
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -17,14 +19,18 @@ export default async function BillsPage() {
       `id, label, category, period_start, period_end, total_paise, split_rule,
        paid_by_member_id, bill_shares ( member_id, weight, amount_paise )`,
     )
-    .eq("household_id", context.householdId)
+    .eq("household_id", householdId)
     .eq("status", "confirmed")
     .order("period_start", { ascending: false })
     .limit(60);
 
   if (error) throw error;
+  return data ?? [];
+}
 
-  const bills = data ?? [];
+export default async function BillsPage() {
+  const context = await requireContext();
+  const bills = isDemoMode() ? demoBillList() : await loadBills(context.householdId);
 
   return (
     <div className="px-4 pb-24 pt-6">

@@ -13,7 +13,8 @@
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts",
     "check": "npm run typecheck && npm run lint && npm run test",
     "db:types:local": "node --experimental-strip-types scripts/gen-types.mts",
-    "icons": "node --experimental-strip-types scripts/gen-icons.mts"
+    "icons": "node --experimental-strip-types scripts/gen-icons.mts",
+    "demo": "next dev -H 0.0.0.0 -p 3000"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

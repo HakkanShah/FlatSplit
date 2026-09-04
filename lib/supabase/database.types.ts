@@ -992,6 +992,17 @@ export type Database = {
         };
         Relationships: [];
       };
+      v_member_outstanding: {
+        Row: {
+          household_id: string | null;
+          member_id: string | null;
+          kind: string | null;
+          counterparty_id: string | null;
+          month: string | null;
+          amount_paise: number | null;
+        };
+        Relationships: [];
+      };
       v_vendor_month_total: {
         Row: {
           household_id: string | null;

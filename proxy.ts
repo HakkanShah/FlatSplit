@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { isDemoMode } from "@/lib/demo/mode";
 
 /**
  * Refreshes the Supabase session on every request and gates the app behind
@@ -31,6 +32,10 @@ const PUBLIC_PREFIXES = [
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+
+  // Demo mode has no sessions to refresh and no project to talk to. Let
+  // everything through so the interface can be reviewed without a backend.
+  if (isDemoMode()) return response;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

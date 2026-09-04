@@ -6,6 +6,7 @@ import { requireContext } from "@/lib/data/context";
 import { absenceInput, memberInput, menuItemInput } from "@/lib/validation/entries";
 import { rupeesToPaise } from "@/lib/money/paise";
 import { humaniseDbError, type ActionResult } from "./errors";
+import { DEMO_READONLY_MESSAGE, isDemoMode } from "@/lib/demo/mode";
 
 /**
  * Settings writes: people, absences, and the menu.
@@ -16,6 +17,8 @@ import { humaniseDbError, type ActionResult } from "./errors";
  */
 
 export async function addMember(raw: unknown): Promise<ActionResult<{ memberId: string }>> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const parsed = memberInput.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "not a valid person" };
@@ -43,6 +46,8 @@ export async function addMember(raw: unknown): Promise<ActionResult<{ memberId: 
 }
 
 export async function addAbsence(raw: unknown): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const parsed = absenceInput.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "not a valid absence" };
@@ -66,6 +71,8 @@ export async function addAbsence(raw: unknown): Promise<ActionResult> {
 }
 
 export async function removeAbsence(absenceId: string): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const supabase = await createClient();
   const { error } = await supabase.from("absences").delete().eq("id", absenceId);
 
@@ -76,6 +83,8 @@ export async function removeAbsence(absenceId: string): Promise<ActionResult> {
 }
 
 export async function addMenuItem(raw: unknown): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const parsed = menuItemInput.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "not a valid item" };
@@ -124,6 +133,8 @@ export async function changeMenuPrice(
   price: string,
   effectiveFrom: string,
 ): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const supabase = await createClient();
 
   const { data: open, error: openError } = await supabase
@@ -167,6 +178,8 @@ export async function changeMenuPrice(
 }
 
 export async function addVendor(name: string, phone: string | null): Promise<ActionResult> {
+  if (isDemoMode()) return { ok: false, error: DEMO_READONLY_MESSAGE };
+
   const trimmed = name.trim();
   if (trimmed === "") return { ok: false, error: "A vendor needs a name." };
 
