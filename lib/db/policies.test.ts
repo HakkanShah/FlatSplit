@@ -476,3 +476,82 @@ describe("onboarding", () => {
     ).rejects.toThrow(/no household matches/);
   });
 });
+
+describe("append-only tables carry no foreign keys", () => {
+  /**
+   * Regression cover for a bug found only by probing the deployed database.
+   *
+   * `audit_log` and `assistant_messages` are append-only, enforced with
+   * `do instead nothing` rules. A foreign key with a referential *action*
+   * (`on delete set null`, `on delete cascade`) implements that action as an
+   * ordinary UPDATE or DELETE against the referencing table -- which the rule
+   * swallows, so Postgres sees the row it asked to change was not changed and
+   * aborts the whole delete.
+   *
+   * The visible symptom was that deleting a user account was impossible, with
+   * an error naming an internal referential-integrity query.
+   */
+  it("declares no FK constraints on the append-only tables", async () => {
+    const rows = await t.asAdmin(() =>
+      t.query<{ table_name: string; constraint_name: string }>(
+        `select rel.relname as table_name, con.conname as constraint_name
+         from pg_constraint con
+         join pg_class rel on rel.oid = con.conrelid
+         join pg_namespace n on n.oid = rel.relnamespace
+         where n.nspname = 'public'
+           and con.contype = 'f'
+           and rel.relname in ('audit_log', 'assistant_messages')
+         order by rel.relname, con.conname`,
+      ),
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it("lets a profile be deleted while its audit rows survive", async () => {
+    const { userId, householdId } = await t.asAdmin(async () => {
+      const u = await t.one<{ id: string }>(
+        `insert into auth.users (email) values ('leaving@example.com') returning id`,
+      );
+      const h = await t.one<{ id: string }>(
+        `insert into households (name) values ('Departing flat') returning id`,
+      );
+      await t.query(
+        `insert into audit_log (household_id, actor_profile_id, action, entity_type, source)
+         values ($1, $2, 'create_meal', 'meal', 'ui')`,
+        [h.id, u.id],
+      );
+      return { userId: u.id, householdId: h.id };
+    });
+
+    // The whole point: this must not throw.
+    await t.asAdmin(() => t.query(`delete from auth.users where id = $1`, [userId]));
+
+    const surviving = await t.asAdmin(() =>
+      t.query<{ actor_profile_id: string }>(
+        `select actor_profile_id from audit_log where household_id = $1`,
+        [householdId],
+      ),
+    );
+
+    // "Hakkan voided this meal" stays true after Hakkan deletes his account.
+    expect(surviving).toHaveLength(1);
+    expect(surviving[0]?.actor_profile_id).toBe(userId);
+  });
+
+  it("keeps the append-only rules themselves intact", async () => {
+    const rows = await t.asAdmin(() =>
+      t.query<{ tablename: string; rulename: string }>(
+        `select tablename, rulename from pg_rules
+         where schemaname = 'public'
+           and tablename in ('audit_log', 'assistant_messages')
+         order by tablename, rulename`,
+      ),
+    );
+    expect(rows.map((r) => `${r.tablename}.${r.rulename}`)).toEqual([
+      "assistant_messages.assistant_messages_no_delete",
+      "assistant_messages.assistant_messages_no_update",
+      "audit_log.audit_log_no_delete",
+      "audit_log.audit_log_no_update",
+    ]);
+  });
+});
