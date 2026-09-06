@@ -10,6 +10,7 @@ import { AddGuest } from "@/components/settings/add-guest";
 import { AddAbsence } from "@/components/settings/add-absence";
 import { addAbsence, addMember } from "@/lib/actions/household";
 import { todayIST, formatDayShort } from "@/lib/date/ist";
+import { signOut } from "@/lib/actions/auth";
 
 export default async function SettingsPage({
   searchParams,
@@ -184,7 +185,7 @@ export default async function SettingsPage({
 
       <section className="mt-8">
         <h2 className="mb-2 text-sm font-semibold">Account</h2>
-        <form action="/auth/sign-out" method="post">
+        <form action={signOut}>
           <Button type="submit" variant="outline" className="tap w-full">
             Sign out
           </Button>

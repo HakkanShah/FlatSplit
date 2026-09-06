@@ -41,9 +41,12 @@ npx supabase db push`}
           </pre>
         </Step>
 
-        <Step n={4} title="Turn on Google sign-in">
-          Authentication → Providers → Google. Magic links are deliberately not used:
-          the free tier&rsquo;s built-in email is rate-limited too hard to be usable.
+        <Step n={4} title="Switch off email confirmation">
+          Authentication → Sign In / Providers → Email, and untick{" "}
+          <strong>Confirm email</strong>. Sign-in is email and password; the free
+          tier&rsquo;s built-in mailer only sends a couple of messages an hour, so
+          leaving confirmation on means nobody can finish signing up. (You can also
+          confirm a person by hand under Authentication → Users.)
         </Step>
 
         <Step n={5} title="Restart the dev server">

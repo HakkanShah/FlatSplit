@@ -34,7 +34,7 @@ deterministic TypeScript.
 
 ## Getting it running
 
-You need Node 22+, a free Supabase project, and a Google OAuth client.
+You need Node 22+ and a free Supabase project.
 
 ```bash
 npm install
@@ -64,15 +64,19 @@ npx supabase db push
 
 Then in the Supabase dashboard:
 
-1. **Authentication → Providers → Google.** Enable it, paste your OAuth client
-   id and secret, and add `https://YOUR-PROJECT.supabase.co/auth/v1/callback`
-   as an authorised redirect URI in Google Cloud Console.
+1. **Authentication → Sign In / Providers → Email.** Untick **Confirm email**.
 2. **Authentication → URL Configuration.** Add `http://localhost:3000/**` and
    your deployed origin to the redirect allow-list.
 
-Magic links are deliberately not used: Supabase's built-in SMTP on the free
-tier is rate-limited to a handful of messages an hour, which is unusable for a
-flat where three people sign in on three phones.
+Sign-in is email and password. Step 1 is not optional: with confirmation on,
+signing up sends a mail through Supabase's built-in sender, which is rate
+limited to a couple of messages an hour on the free tier -- so an account can
+be created but never used. (If you would rather leave it on, you can confirm
+each person by hand under Authentication → Users.)
+
+Neither OAuth nor magic links are used. OAuth would mean keeping a Google Cloud
+project alive to log a dinner, and magic links put that same unreliable mailer
+in the path of every single sign-in.
 
 ```bash
 npm run dev
@@ -135,9 +139,8 @@ when Serwist supports Turbopack.
 ### Deploying
 
 Push to a GitHub repo and import it on Vercel (Hobby is enough). Add the same
-environment variables, plus `NEXT_PUBLIC_SITE_URL` set to your deployed origin
-so the OAuth callback returns to the right place. `vercel.json` already
-registers the daily cron.
+environment variables, plus `NEXT_PUBLIC_SITE_URL` set to your deployed origin.
+`vercel.json` already registers the daily cron.
 
 ## Design
 
