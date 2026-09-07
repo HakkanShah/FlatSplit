@@ -128,7 +128,7 @@ export default async function SettingsPage({
       <section className="mt-8">
         <div className="mb-2 flex items-baseline justify-between">
           <h2 className="text-sm font-semibold">Menu</h2>
-          <Button size="sm" variant="outline" className="tap" render={<Link href="/settings/menu" />}>
+          <Button size="sm" variant="outline" className="tap" nativeButton={false} render={<Link href="/settings/menu" />}>
             Manage
           </Button>
         </div>
@@ -169,6 +169,7 @@ export default async function SettingsPage({
             size="sm"
             variant="outline"
             className="tap"
+            nativeButton={false}
             render={<Link href="/settings/history" />}
           >
             View

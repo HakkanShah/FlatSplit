@@ -206,6 +206,7 @@ export default async function StatementPage({
         <Button
           variant="outline"
           className="tap w-full"
+          nativeButton={false}
           render={<a href={`/api/statement/${statement.month}/csv`} download />}
         >
           Download CSV

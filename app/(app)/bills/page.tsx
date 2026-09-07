@@ -36,7 +36,7 @@ export default async function BillsPage() {
     <div className="px-4 pb-dock pt-6">
       <div className="flex items-baseline justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Bills</h1>
-        <Button size="sm" className="tap" render={<Link href="/bills/new" />}>
+        <Button size="sm" className="tap" nativeButton={false} render={<Link href="/bills/new" />}>
           <Plus className="size-4" aria-hidden="true" />
           Add
         </Button>

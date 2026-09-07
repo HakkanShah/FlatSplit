@@ -187,7 +187,17 @@ export async function parseAndStage(utterance: string): Promise<ActionResult<Par
       // The preview carries the payload the RPC will be handed, so Confirm
       // applies exactly what was displayed -- not a recomputation that might
       // differ from what the user agreed to.
-      preview: { ...draft.preview, payload: draft.payload, raw_input: trimmed } as never,
+      //
+      // `raw_input` goes *inside* the payload, not merely alongside it:
+      // `apply_pending_action` passes `preview -> 'payload'` straight to
+      // create_meal, which reads `raw_input` from that object. Setting it only
+      // at the preview's top level looked right and silently wrote a null --
+      // losing the one thing needed to work out why a draft came out wrong.
+      preview: {
+        ...draft.preview,
+        payload: draft.payload ? { ...draft.payload, raw_input: trimmed } : null,
+        raw_input: trimmed,
+      } as never,
       warnings: draft.warnings as never,
       idempotency_key: randomUUID(),
     })

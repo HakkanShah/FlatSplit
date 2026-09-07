@@ -245,6 +245,49 @@ describe("apply_pending_action", () => {
     });
   }
 
+  /**
+   * Regression: the sentence must survive Confirm.
+   *
+   * `apply_pending_action` hands `preview -> 'payload'` to create_meal, and
+   * create_meal reads `raw_input` from *that object*. Staging code once set
+   * raw_input only at the preview's top level, which looked correct, applied
+   * cleanly, and silently wrote a null -- throwing away the one thing you need
+   * to work out why a draft came out wrong.
+   */
+  it("persists raw_input only when it is inside preview.payload", async () => {
+    const withSentence = await t.asUser(f.users.hakkan, async () => {
+      const row = await t.one<{ id: string }>(
+        `insert into pending_actions
+           (household_id, created_by, raw_input, tool_name, parsed_payload, preview, idempotency_key)
+         values ($1, $2, $3, 'log_vendor_meal', '{}'::jsonb, $4::jsonb, $5)
+         returning id`,
+        [
+          f.householdId,
+          f.users.hakkan,
+          "aaj raat Paripati se 13 roti",
+          JSON.stringify({
+            // Alongside the payload -- where it does NOT reach the RPC.
+            raw_input: "top level, ignored by create_meal",
+            payload: { ...mealPayload("2026-08-31"), raw_input: "aaj raat 13 roti" },
+          }),
+          "idem-raw",
+        ],
+      );
+      return row.id;
+    });
+
+    const applied = await t.asUser(f.users.hakkan, () =>
+      t.one<{ id: string }>(`select apply_pending_action($1) as id`, [withSentence]),
+    );
+
+    const meal = await t.asAdmin(() =>
+      t.one<{ raw_input: string | null }>(`select raw_input from meals where id = $1`, [
+        applied.id,
+      ]),
+    );
+    expect(meal.raw_input).toBe("aaj raat 13 roti");
+  });
+
   it("applies a draft and marks it applied", async () => {
     const actionId = await stageAction("idem-1", "2026-08-23");
 

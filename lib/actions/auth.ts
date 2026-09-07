@@ -9,12 +9,19 @@ import { createClient } from "@/lib/supabase/server";
  * Email and password sign-in.
  *
  * Chosen over OAuth and magic links for a three-person flat: no Google Cloud
- * project to keep alive, and no dependency on email delivery at sign-in time.
- * Supabase's built-in mailer on the free tier is rate-limited to a couple of
- * messages an hour, which is why magic links were ruled out originally -- the
- * same limit applies to confirmation mail, so **"Confirm email" must be off**
- * in the dashboard or nobody can complete a sign-up. `signUp` below handles
- * both settings rather than assuming.
+ * project to keep alive, and no dependency on email delivery at *sign-in*
+ * time -- a password works whether or not mail is flowing.
+ *
+ * Email confirmation is a separate question, and it is switched on: it stops a
+ * mistyped address quietly locking someone out of the ledger. That costs one
+ * email per person, once. `signUp` handles either setting -- with confirmation
+ * on there is no session in the response, so it says so rather than bouncing
+ * the user to a form that would reject them.
+ *
+ * Worth knowing: Supabase's built-in sender is rate limited to a couple of
+ * messages an hour and is explicitly not for production. Three sign-ups fit
+ * inside that; a password reset on a bad day may not. See README for pointing
+ * it at a real SMTP provider.
  *
  * Passwords are never logged and never reach this app's own storage: they go
  * straight to Supabase Auth, which does the hashing.
@@ -42,6 +49,11 @@ const signUpFields = credentials.extend({
     .min(1, "Enter your name")
     .max(60, "That name is too long"),
 });
+
+/** The origin the confirmation link should return to. */
+function siteOrigin(): string {
+  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+}
 
 /** Only ever redirect within this app -- never to a host the form supplied. */
 function safeNext(value: FormDataEntryValue | null): string {
@@ -98,6 +110,10 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
       // name is on the roster from the first sign-in rather than being
       // collected again later.
       data: { full_name: parsed.data.displayName },
+      // Where the confirmation link comes back to. Set explicitly rather than
+      // leaning on the dashboard's Site URL, so the link works the same in
+      // development and in production.
+      emailRedirectTo: `${siteOrigin()}/auth/callback?next=${encodeURIComponent(safeNext(formData.get("next")))}`,
     },
   });
 

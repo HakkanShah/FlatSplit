@@ -157,6 +157,7 @@ function EmptyMeal({
         variant="outline"
         size="sm"
         className="tap mt-3"
+        nativeButton={false}
         render={<Link href={`/meals/new?date=${today}&meal_type=${mealType}`} />}
       >
         Log {label.toLowerCase()}

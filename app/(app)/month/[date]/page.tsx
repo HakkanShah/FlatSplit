@@ -65,6 +65,7 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
       <Button
         variant="outline"
         className="tap mt-4 w-full"
+        nativeButton={false}
         render={<Link href={`/meals/new?date=${date}`} />}
       >
         <Plus className="size-4" aria-hidden="true" />

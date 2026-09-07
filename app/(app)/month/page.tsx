@@ -71,6 +71,7 @@ export default async function MonthPage({
           size="icon"
           className="tap"
           aria-label={`Previous month, ${formatMonthLong(prevMonth)}`}
+          nativeButton={false}
           render={<Link href={`/month?m=${prevMonth}`} />}
         >
           <ChevronLeft className="size-5" aria-hidden="true" />
@@ -83,6 +84,7 @@ export default async function MonthPage({
           size="icon"
           className="tap"
           aria-label={`Next month, ${formatMonthLong(nextMonth)}`}
+          nativeButton={false}
           render={<Link href={`/month?m=${nextMonth}`} />}
         >
           <ChevronRight className="size-5" aria-hidden="true" />

@@ -14,9 +14,9 @@ import { CredentialsForm } from "@/components/auth/credentials-form";
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, error } = await searchParams;
   if (await getUser()) redirect("/");
 
   // Only ever a path within this app; anything else would be an open redirect
@@ -32,6 +32,14 @@ export default async function SignInPage({
           maths takes care of itself.
         </p>
       </header>
+
+      {/* The confirmation callback redirects here with a reason when a link
+          has expired, been used already, or was opened in another browser. */}
+      {error ? (
+        <p role="alert" className="panel-debit mb-5 px-4 py-3 text-sm text-debit">
+          {error}
+        </p>
+      ) : null}
 
       <CredentialsForm next={safeNext} />
     </main>
