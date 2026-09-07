@@ -18,6 +18,11 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["**/*.test.ts"],
-    exclude: ["node_modules/**", ".next/**"],
+    /*
+     * `lib/ai/__live` calls the real Gemini and Groq endpoints, so it must
+     * never run in CI or on a normal `npm test` -- it costs quota, needs keys,
+     * and fails offline. Run it deliberately with `npm run check:providers`.
+     */
+    exclude: ["node_modules/**", ".next/**", "**/__live/**"],
   },
 });

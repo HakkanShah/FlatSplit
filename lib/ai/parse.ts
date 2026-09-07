@@ -26,7 +26,18 @@ import { TOOL_DESCRIPTIONS, TOOL_SCHEMAS, type ToolName } from "./tools";
  */
 
 const GEMINI_MODEL = "gemini-flash-lite-latest";
-const GROQ_MODEL = "llama-3.3-70b-versatile";
+
+/**
+ * The fallback model.
+ *
+ * Was `llama-3.3-70b-versatile`, which Groq has since retired -- the endpoint
+ * answers 404 `model_not_found`. That is the worst possible failure for a
+ * fallback: invisible until the primary is rate-limited, which is exactly when
+ * it is needed. Verified against the live account's model list before
+ * changing, and `npm run check:providers` now re-checks it on demand.
+ */
+const GROQ_MODEL = "openai/gpt-oss-120b";
+
 const TIMEOUT_MS = 12_000;
 
 export type ParseContext = {
