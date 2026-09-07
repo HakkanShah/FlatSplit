@@ -138,9 +138,37 @@ when Serwist supports Turbopack.
 
 ### Deploying
 
-Push to a GitHub repo and import it on Vercel (Hobby is enough). Add the same
-environment variables, plus `NEXT_PUBLIC_SITE_URL` set to your deployed origin.
-`vercel.json` already registers the daily cron.
+Import the repo on Vercel (Hobby is enough). The framework is detected
+automatically; no build settings need changing.
+
+**Set every environment variable before the first build.** The `NEXT_PUBLIC_*`
+ones are inlined into the browser bundle at build time, not read at runtime --
+so adding them afterwards does nothing until you redeploy.
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | same as local |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same as local |
+| `SUPABASE_SERVICE_ROLE_KEY` | same as local |
+| `GEMINI_API_KEY` | same as local |
+| `GROQ_API_KEY` | same as local |
+| `CRON_SECRET` | same as local |
+| `NEXT_PUBLIC_SITE_URL` | **the deployed origin**, e.g. `https://flatsplit.vercel.app` |
+| `NEXT_PUBLIC_DEMO_MODE` | `0` |
+
+`NEXT_PUBLIC_SITE_URL` is the one that differs from local. It is where the
+email confirmation link comes back to; left pointing at localhost, every
+confirmation link mails out unusable.
+
+Then, in Supabase → **Authentication → URL Configuration**, add the deployed
+origin to the redirect allow-list (`https://your-app.vercel.app/**`). Supabase
+refuses to redirect anywhere that is not on that list, so confirmation links
+fail silently without it.
+
+`vercel.json` registers the daily cron at 19:00 UTC (00:30 IST). Vercel sends
+`Authorization: Bearer $CRON_SECRET` automatically when `CRON_SECRET` is set,
+which is exactly what `/api/cron/daily` checks -- so no extra wiring, but the
+variable has to be present or every run returns 401.
 
 ## Design
 
